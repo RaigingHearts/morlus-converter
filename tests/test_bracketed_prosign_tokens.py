@@ -152,7 +152,6 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm3_US_lower_key": "None",
             "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": "None",
-            "colm19_US_whitespace_key": "None",
             "colm19_US_whitespace_key": " ",
             "colm18_value_v7morlus": "space-code",
         }])
@@ -245,6 +244,10 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(
             build_active_entry_columns("US", selected),
             selected + ["colm19_US_whitespace_key"],
+        )
+        self.assertEqual(
+            build_active_entry_columns("JP", ["colm7_JP_number_key", "colm14_JP_prosign_key"]),
+            ["colm7_JP_number_key", "colm14_JP_prosign_key", "colm20_JP_whitespace_key"],
         )
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
 
