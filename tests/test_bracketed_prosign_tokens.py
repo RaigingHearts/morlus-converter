@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from main import Application, CodeMapper, split_entry_cell
+from main import Application, CodeMapper, split_entry_cell, validate_overlap_flags
 
 
 class BracketedProsignTokenTests(unittest.TestCase):
@@ -269,6 +269,49 @@ class DatasetEntryLookupTests(unittest.TestCase):
             ["colm7_JP_number_key", "colm14_JP_prosign_key", "colm20_JP_whitespace_key"],
         )
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
+
+
+    def test_repository_overlap_flags_match_entry_columns(self):
+        import os
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        self.assertEqual(validate_overlap_flags(mapper.df), [])
+
+        # Literal whitespace is stored outside the B-F / H-O overlap-flag groups.
+        whitespace_row = mapper.df[mapper.df["colm0_index"] == "833"].iloc[0]
+        self.assertEqual(whitespace_row["colm19_US_whitespace_key"], " ")
+        self.assertEqual(whitespace_row["colm20_JP_whitespace_key"], "　")
+
+    def test_overlap_flag_validator_reports_missing_stale_and_invalid_columns(self):
+        dataframe = pd.DataFrame([{
+            "colm0_index": "test-row",
+            "colm1_US_number_key": "1",
+            "colm2_US_upper_key": "None",
+            "colm3_US_lower_key": "None",
+            "colm4_US_symbol_key": "None",
+            "colm5_US_prosign_key": "None",
+            "colm6_US_overlap_flag": "C X",
+            "colm7_JP_number_key": "None",
+            "colm8_JP_upper_key": "None",
+            "colm9_JP_lower_key": "None",
+            "colm10_JP_overlapsymbol_key": "None",
+            "colm11_JP_symbol_key": "None",
+            "colm12_JP_hiragana_key": "None",
+            "colm13_JP_katakana_key": "None",
+            "colm14_JP_prosign_key": "None",
+            "colm15_JP_overlap_flag": "- - - - - - - -",
+        }])
+
+        issues = validate_overlap_flags(dataframe)
+        us_issue = next(issue for issue in issues if issue["language"] == "US")
+        self.assertEqual(us_issue["missing_flags"], ["B"])
+        self.assertEqual(us_issue["stale_flags"], ["C", "X"])
+        self.assertEqual(us_issue["invalid_flags"], ["X"])
+        self.assertEqual(us_issue["dataset_index"], "test-row")
 
 
 if __name__ == "__main__":
