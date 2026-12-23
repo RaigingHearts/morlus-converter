@@ -106,7 +106,7 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "102"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"きょ"	"キョ"	None	"- - - - - M N -"	"-.-../--/..-----"	"んあんあっ／／／んっ／／／あっんっ･････････"	None	None
 "103"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"きっ"	"キッ"	None	"- - - - - M N -"	"-.-../.--./..-----"	"んあんあっ／／／あんっあ／／／あっんっ･････････"	None	None
 "104"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"きゎ"	"キヮ"	None	"- - - - - M N -"	"-.-../-.-/..-----"	"んあんあっ／／／んあん／／／あっんっ･････････"	None	None
-"105"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ぎ"	"ギ"	None	"- - - - - M N -"	" -.-../.."	"んあんあっ／／／あっ"	None	None
+"105"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ぎ"	"ギ"	None	"- - - - - M N -"	"-.-../.."	"んあんあっ／／／あっ"	None	None
 "106"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ぎぁ"	"ギァ"	None	"- - - - - M N -"	"-.-../../--.--/..-----"	"んあんあっ／／／あっ／／／んっあんっ／／／あっんっ･････････"	None	None
 "107"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ぎぃ"	"ギィ"	None	"- - - - - M N -"	"-.-../../.-/..-----"	"んあんあっ／／／あっ／／／あん／／／あっんっ･････････"	None	None
 "108"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ぎぅ"	"ギゥ"	None	"- - - - - M N -"	"-.-../../..-/..-----"	"んあんあっ／／／あっ／／／あっん／／／あっんっ･････････"	None	None
