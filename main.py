@@ -315,15 +315,19 @@ class Application(tk.Tk):
 
         code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
 
-        if direction == "to_code":
-            mapping = self.mapper.build_mapping(lang, char_cols, code_col)
-            entry_resolver = lambda entry: self.mapper.resolve_entry(
-                entry, lang, char_cols, code_col
-            )
-            output = self.to_code(input_str, mapping, sep, entry_resolver)
-        else:
-            mapping = self.mapper.build_reverse_mapping(lang, char_cols, code_col)
-            output = self.to_text(input_str, mapping, sep)
+        try:
+            if direction == "to_code":
+                mapping = self.mapper.build_mapping(lang, char_cols, code_col)
+                entry_resolver = lambda entry: self.mapper.resolve_entry(
+                    entry, lang, char_cols, code_col
+                )
+                output = self.to_code(input_str, mapping, sep, entry_resolver)
+            else:
+                mapping = self.mapper.build_reverse_mapping(lang, char_cols, code_col)
+                output = self.to_text(input_str, mapping, sep)
+        except ValueError as error:
+            messagebox.showerror("変換エラー", str(error))
+            return
 
         self.output_text.delete("1.0", tk.END)
         self.output_text.insert(tk.END, output)
