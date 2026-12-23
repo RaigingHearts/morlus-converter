@@ -271,6 +271,23 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
 
 
+    def test_repository_row_105_morse_values_are_separate_tsv_fields(self):
+        import os
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        dataframe = pd.read_csv(
+            dataset_path, sep="\t", header=None, skiprows=3, dtype=str
+        ).fillna("None")
+        row = dataframe[dataframe[0] == "105"].iloc[0]
+
+        self.assertEqual(row[16], "-.-../..")
+        self.assertEqual(row[17], "んあんあっ／／／あっ")
+        self.assertEqual(len(row), 20)
+
+
     def test_repository_overlap_flags_match_entry_columns(self):
         import os
 
