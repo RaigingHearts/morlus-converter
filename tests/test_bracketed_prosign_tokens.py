@@ -237,6 +237,25 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(mapper.df.iloc[832]["colm4_US_symbol_key"], "None")
         self.assertEqual(mapper.df.iloc[832]["colm11_JP_symbol_key"], "None")
 
+        us_index = mapper.build_entry_index("US", "colm18_value_v7morlus")
+        jp_index = mapper.build_entry_index("JP", "colm18_value_v7morlus")
+        self.assertEqual(us_index[" "][0]["column"], "colm19_US_whitespace_key")
+        self.assertEqual(jp_index["　"][0]["column"], "colm20_JP_whitespace_key")
+        self.assertEqual(
+            mapper.resolve_entry(
+                " ", "US", ["colm19_US_whitespace_key"],
+                "colm18_value_v7morlus", us_index,
+            ),
+            "[　]",
+        )
+        self.assertEqual(
+            mapper.resolve_entry(
+                "　", "JP", ["colm20_JP_whitespace_key"],
+                "colm18_value_v7morlus", jp_index,
+            ),
+            "[　]",
+        )
+
     def test_active_entry_columns_add_physical_whitespace_column(self):
         from main import build_active_entry_columns
 
