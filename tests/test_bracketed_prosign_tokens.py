@@ -279,7 +279,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "v7morlus_dataset_TSV.txt",
         )
         dataframe = pd.read_csv(
-            dataset_path, sep="\t", header=None, skiprows=3, dtype=str
+            dataset_path, sep="\t", header=None, skiprows=4, dtype=str
         ).fillna("None")
         row = dataframe[dataframe[0] == "105"].iloc[0]
 
