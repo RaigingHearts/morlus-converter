@@ -6,6 +6,48 @@ from tkinter import filedialog, messagebox
 import pandas as pd
 
 
+def build_character_columns(lang_mode, kana_preference, alphabet_preference, symbol_preference):
+    """Return the dataset columns enabled by the current entry-category choices."""
+    if alphabet_preference not in ("upper", "lower"):
+        raise ValueError("alphabet_preference must be 'upper' or 'lower'")
+    if symbol_preference not in ("symbol", "prosign"):
+        raise ValueError("symbol_preference must be 'symbol' or 'prosign'")
+
+    if lang_mode == "JP":
+        alphabet_col = (
+            "colm8_JP_upper_key" if alphabet_preference == "upper"
+            else "colm9_JP_lower_key"
+        )
+        symbol_col = (
+            "colm11_JP_symbol_key" if symbol_preference == "symbol"
+            else "colm14_JP_prosign_key"
+        )
+        kana_col = (
+            "colm12_JP_hiragana_key" if kana_preference == "hiragana"
+            else "colm13_JP_katakana_key"
+        )
+        return [
+            "colm7_JP_number_key",
+            alphabet_col,
+            "colm10_JP_overlapsymbol_key",
+            symbol_col,
+            kana_col,
+        ]
+
+    if lang_mode == "US":
+        alphabet_col = (
+            "colm2_US_upper_key" if alphabet_preference == "upper"
+            else "colm3_US_lower_key"
+        )
+        symbol_col = (
+            "colm4_US_symbol_key" if symbol_preference == "symbol"
+            else "colm5_US_prosign_key"
+        )
+        return ["colm1_US_number_key", alphabet_col, symbol_col]
+
+    raise ValueError("lang_mode must be 'US' or 'JP'")
+
+
 class CodeMapper:
     def __init__(self, filepath, use_header_line4=True):
         self.filepath = filepath
@@ -52,10 +94,12 @@ class Application(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("符丁 ⇄ 符号 変換ツール")
-        self.geometry("700x550+0+0") # ウィンドウ出現位置を画面左上に固定
+        self.geometry("700x600+0+0") # ウィンドウ出現位置を画面左上に固定
 
         self.mapper = None
         self.kana_preference = tk.StringVar(value="hiragana")  # ひらがな／カタカナ選択
+        self.alphabet_preference = tk.StringVar(value="upper")
+        self.symbol_preference = tk.StringVar(value="symbol")
         self.setup_widgets()
 
     def setup_widgets(self):
@@ -111,6 +155,29 @@ class Application(tk.Tk):
         # 二段目の配置フレームレイアウトマネージャー
         self.row2_frame.pack(pady=5)
 
+        # エントリー項目の列区分選択
+        self.row3_frame = tk.Frame(self.convert_settings_labelframe)
+
+        self.alphabet_frame = tk.LabelFrame(self.row3_frame, text="アルファベットの入力対象")
+        tk.Radiobutton(
+            self.alphabet_frame, text="大文字", variable=self.alphabet_preference, value="upper"
+        ).pack(side=tk.LEFT)
+        tk.Radiobutton(
+            self.alphabet_frame, text="小文字", variable=self.alphabet_preference, value="lower"
+        ).pack(side=tk.LEFT)
+        self.alphabet_frame.pack(side="left", padx=5)
+
+        self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン符丁の入力対象")
+        tk.Radiobutton(
+            self.symbol_frame, text="記号", variable=self.symbol_preference, value="symbol"
+        ).pack(side=tk.LEFT)
+        tk.Radiobutton(
+            self.symbol_frame, text="プロサイン符丁", variable=self.symbol_preference, value="prosign"
+        ).pack(side=tk.LEFT)
+        self.symbol_frame.pack(side="left", padx=5)
+
+        self.row3_frame.pack(pady=5)
+
         # 変換設定ラベルフレームのレイアウトマネージャー
         self.convert_settings_labelframe.pack(pady=5)
 
@@ -149,17 +216,12 @@ class Application(tk.Tk):
         code_type = self.code_type.get()
         direction = self.convert_mode.get()
 
-        if lang == "JP":
-            # colm7_JP_number_key, colm8_JP_upper_key, colm9_JP_lower_key, colm10_JP_overlapsymbol_key, colm11_JP_symbol_key, 
-            # colm12_JP_hiragana_key, colm13_JP_katakana_key, colm14_JP_prosign_key
-            base_cols = [
-                "colm7_JP_number_key", "colm8_JP_upper_key", "colm9_JP_lower_key", "colm10_JP_overlapsymbol_key", "colm11_JP_symbol_key", "colm14_JP_prosign_key"
-            ]
-            kana_col = "colm12_JP_hiragana_key" if self.kana_preference.get() == "hiragana" else "colm13_JP_katakana_key"
-            char_cols = base_cols + [kana_col]
-        else:
-            # colm1_US_number_key, colm2_US_upper_key, colm3_US_lower_key, colm4_US_symbol_key, colm5_US_prosign_key, colm6_US_overlap_flag
-            char_cols = ["colm1_US_number_key", "colm2_US_upper_key", "colm3_US_lower_key", "colm4_US_symbol_key", "colm5_US_prosign_key"]
+        char_cols = build_character_columns(
+            lang,
+            self.kana_preference.get(),
+            self.alphabet_preference.get(),
+            self.symbol_preference.get(),
+        )
 
         code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
 
