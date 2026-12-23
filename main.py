@@ -94,7 +94,7 @@ class Application(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("符丁 ⇄ 符号 変換ツール")
-        self.geometry("700x550+0+0") # ウィンドウ出現位置を画面左上に固定
+        self.geometry("700x600+0+0") # ウィンドウ出現位置を画面左上に固定
 
         self.mapper = None
         self.kana_preference = tk.StringVar(value="hiragana")  # ひらがな／カタカナ選択
