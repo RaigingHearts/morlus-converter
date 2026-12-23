@@ -1,5 +1,6 @@
 # morlus-converter\main.py
 
+import re
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
@@ -48,6 +49,41 @@ def build_character_columns(lang_mode, kana_preference, alphabet_preference, sym
     raise ValueError("lang_mode must be 'US' or 'JP'")
 
 
+ENTRY_COLUMNS_BY_LANGUAGE = {
+    "US": [
+        "colm1_US_number_key",
+        "colm2_US_upper_key",
+        "colm3_US_lower_key",
+        "colm4_US_symbol_key",
+        "colm5_US_prosign_key",
+    ],
+    "JP": [
+        "colm7_JP_number_key",
+        "colm8_JP_upper_key",
+        "colm9_JP_lower_key",
+        "colm10_JP_overlapsymbol_key",
+        "colm11_JP_symbol_key",
+        "colm12_JP_hiragana_key",
+        "colm13_JP_katakana_key",
+        "colm14_JP_prosign_key",
+    ],
+}
+
+
+def split_entry_cell(value):
+    """Return searchable entries represented by one dataset cell."""
+    if value is None or value == "None":
+        return []
+
+    quoted_tokens = re.findall(r'"(\[[^"]+\])"', value)
+    if quoted_tokens:
+        reconstructed = "/".join('"{}"'.format(token) for token in quoted_tokens)
+        if reconstructed == value:
+            return quoted_tokens
+
+    return [value]
+
+
 class CodeMapper:
     def __init__(self, filepath, use_header_line4=True):
         self.filepath = filepath
@@ -64,6 +100,60 @@ class CodeMapper:
             df.columns = ["COL_" + str(i) for i in range(df.shape[1])]
             df = df[4:].copy()
         return df
+
+    def find_entry_candidates(self, entry, lang_mode, code_column_name):
+        """Find an entry in every key column for the selected language."""
+        if lang_mode not in ENTRY_COLUMNS_BY_LANGUAGE:
+            raise ValueError("lang_mode must be 'US' or 'JP'")
+
+        candidates = []
+        for row_index, row in self.df.iterrows():
+            code = row[code_column_name]
+            if code == "None":
+                continue
+
+            for column in ENTRY_COLUMNS_BY_LANGUAGE[lang_mode]:
+                value = row[column]
+                if entry in split_entry_cell(value):
+                    candidates.append({
+                        "entry": entry,
+                        "row_index": row_index,
+                        "column": column,
+                        "code": code,
+                    })
+
+        return candidates
+
+    def resolve_entry(self, entry, lang_mode, active_columns, code_column_name):
+        """Resolve one entry, rejecting entries excluded by current selectors."""
+        candidates = self.find_entry_candidates(entry, lang_mode, code_column_name)
+        if not candidates:
+            return None
+
+        active_candidates = [
+            candidate for candidate in candidates
+            if candidate["column"] in active_columns
+        ]
+        if len(active_candidates) == 1:
+            return active_candidates[0]["code"]
+        if not active_candidates:
+            columns = ", ".join(sorted(set(
+                candidate["column"] for candidate in candidates
+            )))
+            raise ValueError(
+                "Entry {!r} exists only in non-selected column(s): {}".format(
+                    entry, columns
+                )
+            )
+
+        columns = ", ".join(sorted(set(
+            candidate["column"] for candidate in active_candidates
+        )))
+        raise ValueError(
+            "Entry {!r} is ambiguous in selected column(s): {}".format(
+                entry, columns
+            )
+        )
 
     def build_mapping(self, lang_mode, char_types, code_column_name):
         mappings = {}
@@ -227,7 +317,10 @@ class Application(tk.Tk):
 
         if direction == "to_code":
             mapping = self.mapper.build_mapping(lang, char_cols, code_col)
-            output = self.to_code(input_str, mapping, sep)
+            entry_resolver = lambda entry: self.mapper.resolve_entry(
+                entry, lang, char_cols, code_col
+            )
+            output = self.to_code(input_str, mapping, sep, entry_resolver)
         else:
             mapping = self.mapper.build_reverse_mapping(lang, char_cols, code_col)
             output = self.to_text(input_str, mapping, sep)
@@ -235,21 +328,28 @@ class Application(tk.Tk):
         self.output_text.delete("1.0", tk.END)
         self.output_text.insert(tk.END, output)
 
-    def to_code(self, text, mapping, sep):
+    def to_code(self, text, mapping, sep, entry_resolver=None):
         result = []
         index = 0
         while index < len(text):
+            token = None
             if text[index] == "[":
                 token_end = text.find("]", index + 1)
                 if token_end != -1:
                     token = text[index:token_end + 1]
-                    if token in mapping:
-                        result.append(mapping[token])
-                        index = token_end + 1
-                        continue
+
+            if token is not None:
+                code = entry_resolver(token) if entry_resolver else mapping.get(token)
+                if code is not None:
+                    result.append(code)
+                    index += len(token)
+                    continue
 
             char = text[index]
-            result.append(mapping.get(char, char))
+            code = entry_resolver(char) if entry_resolver else None
+            if code is None:
+                code = mapping.get(char, char)
+            result.append(code)
             index += 1
 
         return sep.join(result)
