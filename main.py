@@ -101,32 +101,42 @@ class CodeMapper:
             df = df[4:].copy()
         return df
 
-    def find_entry_candidates(self, entry, lang_mode, code_column_name):
-        """Find an entry in every key column for the selected language."""
+    def build_entry_index(self, lang_mode, code_column_name):
+        """Build a searchable index for every entry in the selected language."""
         if lang_mode not in ENTRY_COLUMNS_BY_LANGUAGE:
             raise ValueError("lang_mode must be 'US' or 'JP'")
 
-        candidates = []
+        index = {}
         for row_index, row in self.df.iterrows():
             code = row[code_column_name]
             if code == "None":
                 continue
 
             for column in ENTRY_COLUMNS_BY_LANGUAGE[lang_mode]:
-                value = row[column]
-                if entry in split_entry_cell(value):
-                    candidates.append({
+                for entry in split_entry_cell(row[column]):
+                    index.setdefault(entry, []).append({
                         "entry": entry,
                         "row_index": row_index,
                         "column": column,
                         "code": code,
                     })
 
-        return candidates
+        return index
 
-    def resolve_entry(self, entry, lang_mode, active_columns, code_column_name):
+    def find_entry_candidates(self, entry, lang_mode, code_column_name):
+        """Find an entry in every key column for the selected language."""
+        return self.build_entry_index(lang_mode, code_column_name).get(entry, [])
+
+    def resolve_entry(
+        self, entry, lang_mode, active_columns, code_column_name, entry_index=None
+    ):
         """Resolve one entry, rejecting entries excluded by current selectors."""
-        candidates = self.find_entry_candidates(entry, lang_mode, code_column_name)
+        if entry_index is None:
+            candidates = self.find_entry_candidates(
+                entry, lang_mode, code_column_name
+            )
+        else:
+            candidates = entry_index.get(entry, [])
         if not candidates:
             return None
 
@@ -318,8 +328,9 @@ class Application(tk.Tk):
         try:
             if direction == "to_code":
                 mapping = self.mapper.build_mapping(lang, char_cols, code_col)
+                entry_index = self.mapper.build_entry_index(lang, code_col)
                 entry_resolver = lambda entry: self.mapper.resolve_entry(
-                    entry, lang, char_cols, code_col
+                    entry, lang, char_cols, code_col, entry_index
                 )
                 output = self.to_code(input_str, mapping, sep, entry_resolver)
             else:
