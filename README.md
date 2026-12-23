@@ -39,6 +39,10 @@ python main.py
 
 具体的なデータ構造の仕様は `v7morlus_dataset_TSV.txt` を参照してください。
 
+USの半角スペースとJPの全角スペースは、それぞれ独立した常時有効の列
+(`colm19_US_whitespace_key` / `colm20_JP_whitespace_key`) に格納しています。
+これらは記号・プロサインの選択設定には含まれません。
+
 ## 開発情報
 
 本ツールは、ChatGPT（OpenAI）との対話により仕様整理・コード生成・リファクタリングの支援を受けながら開発されました。

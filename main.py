@@ -56,6 +56,7 @@ ENTRY_COLUMNS_BY_LANGUAGE = {
         "colm3_US_lower_key",
         "colm4_US_symbol_key",
         "colm5_US_prosign_key",
+        "colm19_US_whitespace_key",
     ],
     "JP": [
         "colm7_JP_number_key",
@@ -66,14 +67,13 @@ ENTRY_COLUMNS_BY_LANGUAGE = {
         "colm12_JP_hiragana_key",
         "colm13_JP_katakana_key",
         "colm14_JP_prosign_key",
+        "colm20_JP_whitespace_key",
     ],
 }
 
-# Logical columns for literal whitespace entries. The source TSV remains
-# unchanged; source_column below preserves the original dataset provenance.
 WHITESPACE_COLUMNS_BY_LANGUAGE = {
-    "US": "always_US_whitespace_key",
-    "JP": "always_JP_whitespace_key",
+    "US": "colm19_US_whitespace_key",
+    "JP": "colm20_JP_whitespace_key",
 }
 
 
@@ -128,13 +128,10 @@ class CodeMapper:
 
             for column in ENTRY_COLUMNS_BY_LANGUAGE[lang_mode]:
                 for entry in split_entry_cell(row[column]):
-                    logical_column = column
-                    if len(entry) == 1 and entry.isspace():
-                        logical_column = WHITESPACE_COLUMNS_BY_LANGUAGE[lang_mode]
                     index.setdefault(entry, []).append({
                         "entry": entry,
                         "row_index": row_index,
-                        "column": logical_column,
+                        "column": column,
                         "source_column": column,
                         "code": code,
                     })

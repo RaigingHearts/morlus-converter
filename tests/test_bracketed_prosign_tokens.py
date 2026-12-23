@@ -52,6 +52,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm3_US_lower_key": "None",
             "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": '"[Esc]"/"[VA]"',
+            "colm19_US_whitespace_key": "None",
             "colm18_value_v7morlus": "shared-code",
         }])
         self.assertEqual(
@@ -69,6 +70,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm3_US_lower_key": "None",
             "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": '"[Esc]"/"[VA]"',
+            "colm19_US_whitespace_key": "None",
             "colm18_value_v7morlus": "shared-code",
         }])
         index = mapper.build_entry_index("US", "colm18_value_v7morlus")
@@ -84,6 +86,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm3_US_lower_key": "None",
             "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": "[BT]",
+            "colm19_US_whitespace_key": "None",
             "colm18_value_v7morlus": "bt-code",
         }])
         with self.assertRaisesRegex(ValueError, "non-selected"):
@@ -102,6 +105,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm12_JP_hiragana_key": "ヵ",
             "colm13_JP_katakana_key": "ヵ",
             "colm14_JP_prosign_key": "None",
+            "colm20_JP_whitespace_key": "None",
             "colm18_value_v7morlus": "kana-code",
         }])
         self.assertEqual(
@@ -122,6 +126,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm12_JP_hiragana_key": "ヵ",
             "colm13_JP_katakana_key": "ヵ",
             "colm14_JP_prosign_key": "None",
+            "colm20_JP_whitespace_key": "None",
             "colm18_value_v7morlus": "kana-code",
         }])
         with self.assertRaisesRegex(ValueError, "ambiguous"):
@@ -145,8 +150,10 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm1_US_number_key": "None",
             "colm2_US_upper_key": "None",
             "colm3_US_lower_key": "None",
-            "colm4_US_symbol_key": " ",
+            "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": "None",
+            "colm19_US_whitespace_key": "None",
+            "colm19_US_whitespace_key": " ",
             "colm18_value_v7morlus": "space-code",
         }])
         index = mapper.build_entry_index("US", "colm18_value_v7morlus")
@@ -154,7 +161,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm1_US_number_key",
             "colm2_US_upper_key",
             "colm5_US_prosign_key",
-            "always_US_whitespace_key",
+            "colm19_US_whitespace_key",
         ]
         self.assertEqual(
             mapper.resolve_entry(
@@ -162,8 +169,8 @@ class DatasetEntryLookupTests(unittest.TestCase):
             ),
             "space-code",
         )
-        self.assertEqual(index[" "][0]["column"], "always_US_whitespace_key")
-        self.assertEqual(index[" "][0]["source_column"], "colm4_US_symbol_key")
+        self.assertEqual(index[" "][0]["column"], "colm19_US_whitespace_key")
+        self.assertEqual(index[" "][0]["source_column"], "colm19_US_whitespace_key")
 
     def test_jp_full_width_space_is_always_active_when_prosigns_are_selected(self):
         mapper = self.make_mapper([{
@@ -171,10 +178,11 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm8_JP_upper_key": "None",
             "colm9_JP_lower_key": "None",
             "colm10_JP_overlapsymbol_key": "None",
-            "colm11_JP_symbol_key": "　",
+            "colm11_JP_symbol_key": "None",
             "colm12_JP_hiragana_key": "None",
             "colm13_JP_katakana_key": "None",
             "colm14_JP_prosign_key": "None",
+            "colm20_JP_whitespace_key": "　",
             "colm18_value_v7morlus": "full-width-space-code",
         }])
         index = mapper.build_entry_index("JP", "colm18_value_v7morlus")
@@ -184,7 +192,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm10_JP_overlapsymbol_key",
             "colm14_JP_prosign_key",
             "colm12_JP_hiragana_key",
-            "always_JP_whitespace_key",
+            "colm20_JP_whitespace_key",
         ]
         self.assertEqual(
             mapper.resolve_entry(
@@ -192,8 +200,8 @@ class DatasetEntryLookupTests(unittest.TestCase):
             ),
             "full-width-space-code",
         )
-        self.assertEqual(index["　"][0]["column"], "always_JP_whitespace_key")
-        self.assertEqual(index["　"][0]["source_column"], "colm11_JP_symbol_key")
+        self.assertEqual(index["　"][0]["column"], "colm20_JP_whitespace_key")
+        self.assertEqual(index["　"][0]["source_column"], "colm20_JP_whitespace_key")
 
     def test_space_prosign_remains_in_the_prosign_category(self):
         mapper = self.make_mapper([{
@@ -202,6 +210,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm3_US_lower_key": "None",
             "colm4_US_symbol_key": "None",
             "colm5_US_prosign_key": "[Space]",
+            "colm19_US_whitespace_key": "None",
             "colm18_value_v7morlus": "space-prosign-code",
         }])
         index = mapper.build_entry_index("US", "colm18_value_v7morlus")
@@ -210,17 +219,32 @@ class DatasetEntryLookupTests(unittest.TestCase):
             mapper.resolve_entry(
                 "[Space]", "US",
                 ["colm1_US_number_key", "colm2_US_upper_key",
-                 "colm4_US_symbol_key", "always_US_whitespace_key"],
+                 "colm4_US_symbol_key", "colm19_US_whitespace_key"],
                 "colm18_value_v7morlus", index,
             )
 
-    def test_active_entry_columns_add_only_the_virtual_whitespace_category(self):
+    def test_repository_dataset_uses_dedicated_whitespace_columns(self):
+        import os
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        self.assertIn("colm19_US_whitespace_key", mapper.df.columns)
+        self.assertIn("colm20_JP_whitespace_key", mapper.df.columns)
+        self.assertEqual(mapper.df.iloc[832]["colm19_US_whitespace_key"], " ")
+        self.assertEqual(mapper.df.iloc[832]["colm20_JP_whitespace_key"], "　")
+        self.assertEqual(mapper.df.iloc[832]["colm4_US_symbol_key"], "None")
+        self.assertEqual(mapper.df.iloc[832]["colm11_JP_symbol_key"], "None")
+
+    def test_active_entry_columns_add_physical_whitespace_column(self):
         from main import build_active_entry_columns
 
         selected = ["colm1_US_number_key", "colm5_US_prosign_key"]
         self.assertEqual(
             build_active_entry_columns("US", selected),
-            selected + ["always_US_whitespace_key"],
+            selected + ["colm19_US_whitespace_key"],
         )
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
 
