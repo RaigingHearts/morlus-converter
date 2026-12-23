@@ -62,6 +62,21 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "shared-code",
         )
 
+    def test_entry_index_preserves_both_tokens_and_their_source_column(self):
+        mapper = self.make_mapper([{
+            "colm1_US_number_key": "None",
+            "colm2_US_upper_key": "None",
+            "colm3_US_lower_key": "None",
+            "colm4_US_symbol_key": "None",
+            "colm5_US_prosign_key": '"[Esc]"/"[VA]"',
+            "colm18_value_v7morlus": "shared-code",
+        }])
+        index = mapper.build_entry_index("US", "colm18_value_v7morlus")
+        self.assertEqual(len(index["[Esc]"]), 1)
+        self.assertEqual(len(index["[VA]"]), 1)
+        self.assertEqual(index["[VA]"][0]["column"], "colm5_US_prosign_key")
+        self.assertEqual(index["[VA]"][0]["code"], "shared-code")
+
     def test_entry_in_non_selected_column_is_rejected(self):
         mapper = self.make_mapper([{
             "colm1_US_number_key": "None",
