@@ -112,6 +112,17 @@ def validate_overlap_flags(dataframe):
     }
 
     for row_index, row in dataframe.iterrows():
+        # The TSV also contains a reference/instructions section after the
+        # numbered mapping records. Those rows have no standard or V7 code,
+        # so they are not eligible for entry-column/overlap-flag validation.
+        code_columns = (
+            "colm16_value_standardmorlus",
+            "colm18_value_v7morlus",
+        )
+        if all(column in dataframe.columns for column in code_columns):
+            if all(row[column] in (None, "", "None") for column in code_columns):
+                continue
+
         for language, entry_columns in OVERLAP_FLAG_COLUMNS.items():
             flag_column = flag_columns[language]
             raw_flag = row[flag_column]
