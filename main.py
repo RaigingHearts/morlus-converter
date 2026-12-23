@@ -69,6 +69,20 @@ ENTRY_COLUMNS_BY_LANGUAGE = {
     ],
 }
 
+# Logical columns for literal whitespace entries. The source TSV remains
+# unchanged; source_column below preserves the original dataset provenance.
+WHITESPACE_COLUMNS_BY_LANGUAGE = {
+    "US": "always_US_whitespace_key",
+    "JP": "always_JP_whitespace_key",
+}
+
+
+def build_active_entry_columns(lang_mode, character_columns):
+    """Add the language's always-enabled literal-whitespace category."""
+    if lang_mode not in WHITESPACE_COLUMNS_BY_LANGUAGE:
+        raise ValueError("lang_mode must be 'US' or 'JP'")
+    return list(character_columns) + [WHITESPACE_COLUMNS_BY_LANGUAGE[lang_mode]]
+
 
 def split_entry_cell(value):
     """Return searchable entries represented by one dataset cell."""
@@ -114,10 +128,14 @@ class CodeMapper:
 
             for column in ENTRY_COLUMNS_BY_LANGUAGE[lang_mode]:
                 for entry in split_entry_cell(row[column]):
+                    logical_column = column
+                    if len(entry) == 1 and entry.isspace():
+                        logical_column = WHITESPACE_COLUMNS_BY_LANGUAGE[lang_mode]
                     index.setdefault(entry, []).append({
                         "entry": entry,
                         "row_index": row_index,
-                        "column": column,
+                        "column": logical_column,
+                        "source_column": column,
                         "code": code,
                     })
 
@@ -329,8 +347,9 @@ class Application(tk.Tk):
             if direction == "to_code":
                 mapping = self.mapper.build_mapping(lang, char_cols, code_col)
                 entry_index = self.mapper.build_entry_index(lang, code_col)
+                active_entry_columns = build_active_entry_columns(lang, char_cols)
                 entry_resolver = lambda entry: self.mapper.resolve_entry(
-                    entry, lang, char_cols, code_col, entry_index
+                    entry, lang, active_entry_columns, code_col, entry_index
                 )
                 output = self.to_code(input_str, mapping, sep, entry_resolver)
             else:
