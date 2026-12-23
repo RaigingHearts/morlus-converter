@@ -321,7 +321,17 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm13_JP_katakana_key": "None",
             "colm14_JP_prosign_key": "None",
             "colm15_JP_overlap_flag": "- - - - - - - -",
+            "colm16_value_standardmorlus": "test-code",
+            "colm18_value_v7morlus": "test-v7-code",
         }])
+
+        # The source file's explanatory reference section is not mapping data.
+        reference_row = dataframe.iloc[0].copy()
+        reference_row["colm0_index"] = "参照元資料"
+        reference_row["colm3_US_lower_key"] = "reference text"
+        reference_row["colm16_value_standardmorlus"] = "None"
+        reference_row["colm18_value_v7morlus"] = "None"
+        dataframe.loc[len(dataframe)] = reference_row
 
         issues = validate_overlap_flags(dataframe)
         us_issue = next(issue for issue in issues if issue["language"] == "US")
