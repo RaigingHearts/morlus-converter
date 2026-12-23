@@ -77,6 +77,75 @@ WHITESPACE_COLUMNS_BY_LANGUAGE = {
 }
 
 
+
+OVERLAP_FLAG_COLUMNS = {
+    "US": {
+        "colm1_US_number_key": "B",
+        "colm2_US_upper_key": "C",
+        "colm3_US_lower_key": "D",
+        "colm4_US_symbol_key": "E",
+        "colm5_US_prosign_key": "F",
+    },
+    "JP": {
+        "colm7_JP_number_key": "H",
+        "colm8_JP_upper_key": "I",
+        "colm9_JP_lower_key": "J",
+        "colm10_JP_overlapsymbol_key": "K",
+        "colm11_JP_symbol_key": "L",
+        "colm12_JP_hiragana_key": "M",
+        "colm13_JP_katakana_key": "N",
+        "colm14_JP_prosign_key": "O",
+    },
+}
+
+
+def validate_overlap_flags(dataframe):
+    """Return rows where overlap flags disagree with occupied mapped-entry columns.
+
+    Literal-whitespace columns are intentionally excluded: the dataset's overlap
+    flags describe only the original US B-F and JP H-O entry-column groups.
+    """
+    issues = []
+    flag_columns = {
+        "US": "colm6_US_overlap_flag",
+        "JP": "colm15_JP_overlap_flag",
+    }
+
+    for row_index, row in dataframe.iterrows():
+        for language, entry_columns in OVERLAP_FLAG_COLUMNS.items():
+            flag_column = flag_columns[language]
+            raw_flag = row[flag_column]
+            flag_tokens = (
+                [] if raw_flag is None or raw_flag == "None"
+                else str(raw_flag).split()
+            )
+            flagged = {token for token in flag_tokens if token != "-"}
+            actual = {
+                excel_column
+                for dataset_column, excel_column in entry_columns.items()
+                if row[dataset_column] not in (None, "", "None")
+            }
+            valid_flag_columns = set(entry_columns.values())
+            invalid = flagged - valid_flag_columns
+            missing = actual - flagged
+            stale = flagged - actual
+
+            if missing or stale or invalid:
+                issues.append({
+                    "row_index": row_index,
+                    "dataset_index": row.get("colm0_index"),
+                    "language": language,
+                    "flag_column": flag_column,
+                    "actual_columns": sorted(actual),
+                    "flagged_columns": sorted(flagged),
+                    "missing_flags": sorted(missing),
+                    "stale_flags": sorted(stale),
+                    "invalid_flags": sorted(invalid),
+                })
+
+    return issues
+
+
 def build_active_entry_columns(lang_mode, character_columns):
     """Add the language's always-enabled literal-whitespace category."""
     if lang_mode not in WHITESPACE_COLUMNS_BY_LANGUAGE:
