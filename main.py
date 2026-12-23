@@ -237,11 +237,21 @@ class Application(tk.Tk):
 
     def to_code(self, text, mapping, sep):
         result = []
-        for ch in text:
-            if ch in mapping:
-                result.append(mapping[ch])
-            else:
-                result.append(ch)
+        index = 0
+        while index < len(text):
+            if text[index] == "[":
+                token_end = text.find("]", index + 1)
+                if token_end != -1:
+                    token = text[index:token_end + 1]
+                    if token in mapping:
+                        result.append(mapping[token])
+                        index = token_end + 1
+                        continue
+
+            char = text[index]
+            result.append(mapping.get(char, char))
+            index += 1
+
         return sep.join(result)
 
     def to_text(self, text, mapping, sep):
