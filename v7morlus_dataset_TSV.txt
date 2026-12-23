@@ -831,7 +831,7 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "827"	None	None	None	"-"	None	"- - - E -"	None	None	None	None	"―"	None	None	None	"- - - - L - - -"	"-....-"	"んあっ･･････ん"
 "828"	None	None	None	"_"	None	"- - - E -"	None	None	None	None	"＿"	None	None	None	"- - - - L - - -"	"..--.-"	"あっんっあん"
 "829"	None	None	None	"'"	None	"- - - E -"	None	None	None	None	"’"	None	None	None	"- - - - L - - -"	"..----.."	"あっんっ･･････あっ"
-"830"	None	None	None	"""	None	"- - - E -"	None	None	None	None	"”"	None	None	None	"- - - - L - - -"	"..-..-.."	"あっんあっんあっ"
+"830"	None	None	None	""""	None	"- - - E -"	None	None	None	None	"”"	None	None	None	"- - - - L - - -"	"..-..-.."	"あっんあっんあっ"
 "831"	None	None	None	"$"	None	"- - - E -"	None	None	None	None	"＄"	None	None	None	"- - - - L - - -"	"...-..-"	"あっ･･･んあっん"
 "832"	None	None	None	"@"	None	"- - - E -"	None	None	None	None	"＠"	None	None	None	"- - - - L - - -"	".--.-."	"あんっあんあ"
 "833"	None	None	None	" "	None	"- - - E -"	None	None	None	None	"　"	None	None	None	"- - - - L - - -"	"[ ]"	"[　]"
