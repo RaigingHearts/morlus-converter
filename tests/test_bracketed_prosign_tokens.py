@@ -430,7 +430,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
         )
         active = build_active_entry_columns("US", columns)
         self.assertEqual(
-            mapper.resolve_entry("[Esc]", "US", active, "colm18_value_v7morlus", index),
+            mapper.resolve_entry("[Esc]", "US", active, code_column, index),
             "...-.-",
         )
         with self.assertRaisesRegex(ValueError, "non-selected"):
