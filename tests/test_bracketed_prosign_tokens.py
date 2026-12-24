@@ -406,7 +406,8 @@ class DatasetEntryLookupTests(unittest.TestCase):
         for dataset_index, token in expected.items():
             row = mapper.df[mapper.df["colm0_index"] == dataset_index].iloc[0]
             self.assertEqual(row["colm21_US_keycontrol_key"], token)
-            self.assertEqual(row["colm5_US_prosign_key"], "None")
+            expected_prosign = "[VA]" if dataset_index == "842" else "None"
+            self.assertEqual(row["colm5_US_prosign_key"], expected_prosign)
 
         shared_code_row = mapper.df[mapper.df["colm0_index"] == "842"].iloc[0]
         self.assertEqual(shared_code_row["colm5_US_prosign_key"], "[VA]")
@@ -422,7 +423,8 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "v7morlus_dataset_TSV.txt",
         )
         mapper = CodeMapper(dataset_path)
-        index = mapper.build_entry_index("US", "colm18_value_v7morlus")
+        code_column = "colm16_value_standardmorlus"
+        index = mapper.build_entry_index("US", code_column)
         self.assertEqual(index["[Esc]"][0]["column"], "colm21_US_keycontrol_key")
         columns = build_character_columns(
             "US", "hiragana", "upper",
@@ -442,7 +444,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
                         symbol_enabled=False, prosign_enabled=True,
                     )
                 ),
-                "colm18_value_v7morlus", index,
+                code_column, index,
             )
 
     def test_repository_row_105_morse_values_are_separate_tsv_fields(self):
