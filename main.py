@@ -412,7 +412,8 @@ class Application(tk.Tk):
             messagebox.showwarning("未読み込み", "データセットファイルを読み込んでください")
             return
 
-        input_str = self.input_text.get("1.0", tk.END).strip()
+        # Exclude Tkinter's implicit final newline without trimming user-entered spaces.
+        input_str = self.input_text.get("1.0", "end-1c")
         sep = self.separator_entry.get()
         lang = self.lang_mode.get()
         code_type = self.code_type.get()
@@ -438,7 +439,9 @@ class Application(tk.Tk):
                 )
                 output = self.to_code(input_str, mapping, sep, entry_resolver)
             else:
-                mapping = self.mapper.build_reverse_mapping(lang, char_cols, code_col)
+                # Whitespace is an always-enabled category in both directions.
+                reverse_columns = build_active_entry_columns(lang, char_cols)
+                mapping = self.mapper.build_reverse_mapping(lang, reverse_columns, code_col)
                 output = self.to_text(input_str, mapping, sep)
         except ValueError as error:
             messagebox.showerror("変換エラー", str(error))

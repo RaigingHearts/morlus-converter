@@ -256,6 +256,70 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "[　]",
         )
 
+    def test_reverse_mapping_restores_us_half_width_space(self):
+        mapper = self.make_mapper([{
+            "colm1_US_number_key": "None",
+            "colm2_US_upper_key": "None",
+            "colm3_US_lower_key": "None",
+            "colm4_US_symbol_key": "None",
+            "colm5_US_prosign_key": "None",
+            "colm19_US_whitespace_key": " ",
+            "colm18_value_v7morlus": "space-code",
+        }])
+        from main import build_active_entry_columns
+        reverse_columns = build_active_entry_columns(
+            "US", ["colm1_US_number_key", "colm2_US_upper_key"]
+        )
+        mapping = mapper.build_reverse_mapping(
+            "US", reverse_columns, "colm18_value_v7morlus"
+        )
+        self.assertEqual(mapping["space-code"], " ")
+        self.assertEqual(Application.to_text(None, "space-code", mapping, " | "), " ")
+
+    def test_reverse_mapping_restores_jp_full_width_space(self):
+        mapper = self.make_mapper([{
+            "colm7_JP_number_key": "None",
+            "colm8_JP_upper_key": "None",
+            "colm9_JP_lower_key": "None",
+            "colm10_JP_overlapsymbol_key": "None",
+            "colm11_JP_symbol_key": "None",
+            "colm12_JP_hiragana_key": "None",
+            "colm13_JP_katakana_key": "None",
+            "colm14_JP_prosign_key": "None",
+            "colm20_JP_whitespace_key": "　",
+            "colm18_value_v7morlus": "full-width-space-code",
+        }])
+        from main import build_active_entry_columns
+        reverse_columns = build_active_entry_columns(
+            "JP", ["colm7_JP_number_key", "colm8_JP_upper_key"]
+        )
+        mapping = mapper.build_reverse_mapping(
+            "JP", reverse_columns, "colm18_value_v7morlus"
+        )
+        self.assertEqual(mapping["full-width-space-code"], "　")
+        self.assertEqual(
+            Application.to_text(None, "full-width-space-code", mapping, " | "), "　"
+        )
+
+    def test_whitespace_reverse_mapping_is_independent_of_symbol_and_prosign_selection(self):
+        mapper = self.make_mapper([{
+            "colm1_US_number_key": "None",
+            "colm2_US_upper_key": "None",
+            "colm3_US_lower_key": "None",
+            "colm4_US_symbol_key": "None",
+            "colm5_US_prosign_key": "None",
+            "colm19_US_whitespace_key": " ",
+            "colm18_value_v7morlus": "space-code",
+        }])
+        from main import build_active_entry_columns
+        for selected in ([], ["colm4_US_symbol_key"], ["colm5_US_prosign_key"],
+                         ["colm4_US_symbol_key", "colm5_US_prosign_key"]):
+            columns = build_active_entry_columns("US", selected)
+            mapping = mapper.build_reverse_mapping(
+                "US", columns, "colm18_value_v7morlus"
+            )
+            self.assertEqual(mapping["space-code"], " ")
+
     def test_active_entry_columns_add_physical_whitespace_column(self):
         from main import build_active_entry_columns
 
