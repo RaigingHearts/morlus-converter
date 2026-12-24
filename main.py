@@ -37,10 +37,8 @@ def build_character_columns(
             alphabet_col,
             "colm10_JP_overlapsymbol_key",
         ]
-        # Reverse lookup priority for a shared code is:
-        # symbol > ordinary prosign > key-control command.
-        if keycontrol_enabled:
-            columns.append("colm22_JP_keycontrol_key")
+        # Japanese key-control commands are intentionally unsupported.
+        # The matching TSV column is retained only for schema correspondence.
         if prosign_enabled:
             columns.append("colm14_JP_prosign_key")
         if symbol_enabled:
@@ -391,10 +389,16 @@ class Application(tk.Tk):
         tk.Checkbutton(
             self.symbol_frame, text="プロサイン符丁", variable=self.prosign_enabled
         ).pack(side=tk.LEFT)
-        tk.Checkbutton(
-            self.symbol_frame, text="キー制御符丁", variable=self.keycontrol_enabled
-        ).pack(side=tk.LEFT)
+        self.keycontrol_checkbutton = tk.Checkbutton(
+            self.symbol_frame, text="キー制御符丁（欧文専用）",
+            variable=self.keycontrol_enabled,
+        )
+        self.keycontrol_checkbutton.pack(side=tk.LEFT)
         self.symbol_frame.pack(side="left", padx=5)
+
+        # Key-control commands are available only in US mode.
+        self.lang_mode.trace_add("write", self.update_keycontrol_availability)
+        self.update_keycontrol_availability()
 
         self.row3_frame.pack(pady=5)
 
@@ -418,6 +422,10 @@ class Application(tk.Tk):
         self.output_text.pack()
         self.output_frame.pack()
         self.convert_widget_labelframe.pack(pady=5)
+
+    def update_keycontrol_availability(self, *_):
+        state = tk.NORMAL if self.lang_mode.get() == "US" else tk.DISABLED
+        self.keycontrol_checkbutton.configure(state=state)
 
     def load_file(self):
         path = filedialog.askopenfilename()
