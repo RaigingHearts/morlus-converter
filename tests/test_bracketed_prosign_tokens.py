@@ -565,6 +565,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
         output = Application.to_code(None, message, mapping, "！！ ", resolve)
         output_units = output.split("！！ ")
         self.assertTrue(output)
+        self.assertTrue(output.endswith("！！ "))
         self.assertIn(resolve("[SOS]"), output_units)
         self.assertIn(resolve("[BT]"), output_units)
         self.assertIn(resolve("[VA]"), output_units)
