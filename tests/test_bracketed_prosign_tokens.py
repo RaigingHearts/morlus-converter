@@ -256,6 +256,29 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "[　]",
         )
 
+        from main import build_active_entry_columns
+        us_columns = build_active_entry_columns(
+            "US", ["colm1_US_number_key", "colm2_US_upper_key"]
+        )
+        jp_columns = build_active_entry_columns(
+            "JP", ["colm7_JP_number_key", "colm8_JP_upper_key"]
+        )
+        us_reverse = mapper.build_reverse_mapping(
+            "US", us_columns, "colm18_value_v7morlus"
+        )
+        jp_reverse = mapper.build_reverse_mapping(
+            "JP", jp_columns, "colm18_value_v7morlus"
+        )
+        whitespace_code = mapper.df.iloc[832]["colm18_value_v7morlus"]
+        self.assertEqual(us_reverse[whitespace_code], " ")
+        self.assertEqual(jp_reverse[whitespace_code], "　")
+        self.assertEqual(
+            Application.to_text(None, whitespace_code, us_reverse, "！！ "), " "
+        )
+        self.assertEqual(
+            Application.to_text(None, whitespace_code, jp_reverse, "！！ "), "　"
+        )
+
     def test_reverse_mapping_restores_us_half_width_space(self):
         mapper = self.make_mapper([{
             "colm1_US_number_key": "None",
