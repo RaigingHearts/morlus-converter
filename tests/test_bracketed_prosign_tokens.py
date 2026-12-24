@@ -341,5 +341,36 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(us_issue["dataset_index"], "test-row")
 
 
+    def test_realistic_us_message_resolves_symbols_and_prosigns_together(self):
+        import os
+        from main import build_active_entry_columns, build_character_columns
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        columns = build_character_columns(
+            "US", "hiragana", "upper",
+            symbol_enabled=True, prosign_enabled=True,
+        )
+        active_columns = build_active_entry_columns("US", columns)
+        code_column = "colm18_value_v7morlus"
+        mapping = mapper.build_mapping("US", columns, code_column)
+        entry_index = mapper.build_entry_index("US", code_column)
+
+        def resolve(entry):
+            return mapper.resolve_entry(
+                entry, "US", active_columns, code_column, entry_index
+            )
+
+        message = "[SOS] [SOS] N-126.83.27 W-219.74.83 [BT] PLEASE HELP ME [VA]"
+        output = Application.to_code(None, message, mapping, "！！ ", resolve)
+        self.assertTrue(output)
+        self.assertNotIn("[SOS]", output)
+        self.assertNotIn("[BT]", output)
+        self.assertNotIn("[VA]", output)
+
+
 if __name__ == "__main__":
     unittest.main()
