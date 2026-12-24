@@ -19,6 +19,21 @@ class BracketedProsignTokenTests(unittest.TestCase):
     def test_plain_letters_are_mapped_individually(self):
         self.assertEqual(self.encode("BT"), "B-code | T-code | ")
 
+    def test_trailing_line_endings_are_not_encoded_as_keycontrol(self):
+        mapping = {
+            "A": "letter-code",
+            "\r": "carriage-return-code",
+            "\n": "return-code",
+        }
+        self.assertEqual(
+            Application.to_code(None, "A\r\n", mapping, " | "),
+            "letter-code | ",
+        )
+        self.assertEqual(
+            Application.to_code(None, "\r\n", mapping, " | "),
+            "",
+        )
+
     def test_nonempty_conversions_append_separator_after_final_token(self):
         mapping = {
             "A": "letter-code",
