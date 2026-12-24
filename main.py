@@ -1,51 +1,199 @@
 # morlus-converter\main.py
 
+import re
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
 import pandas as pd
 
 
-def build_character_columns(lang_mode, kana_preference, alphabet_preference, symbol_preference):
-    """Return the dataset columns enabled by the current entry-category choices."""
+def build_character_columns(
+    lang_mode, kana_preference, alphabet_preference,
+    symbol_enabled=True, prosign_enabled=False, keycontrol_enabled=False,
+):
+    """Return enabled columns with key-control commands before ordinary prosigns."""
     if alphabet_preference not in ("upper", "lower"):
         raise ValueError("alphabet_preference must be 'upper' or 'lower'")
-    if symbol_preference not in ("symbol", "prosign"):
-        raise ValueError("symbol_preference must be 'symbol' or 'prosign'")
+    if (
+        not isinstance(symbol_enabled, bool)
+        or not isinstance(prosign_enabled, bool)
+        or not isinstance(keycontrol_enabled, bool)
+    ):
+        raise ValueError(
+            "symbol_enabled, prosign_enabled and keycontrol_enabled must be bool values"
+        )
 
     if lang_mode == "JP":
         alphabet_col = (
             "colm8_JP_upper_key" if alphabet_preference == "upper"
             else "colm9_JP_lower_key"
         )
-        symbol_col = (
-            "colm11_JP_symbol_key" if symbol_preference == "symbol"
-            else "colm14_JP_prosign_key"
-        )
         kana_col = (
             "colm12_JP_hiragana_key" if kana_preference == "hiragana"
             else "colm13_JP_katakana_key"
         )
-        return [
+        columns = [
             "colm7_JP_number_key",
             alphabet_col,
             "colm10_JP_overlapsymbol_key",
-            symbol_col,
-            kana_col,
         ]
+        # Japanese key-control commands are intentionally unsupported.
+        # The matching TSV column is retained only for schema correspondence.
+        if prosign_enabled:
+            columns.append("colm14_JP_prosign_key")
+        if symbol_enabled:
+            columns.append("colm11_JP_symbol_key")
+        columns.append(kana_col)
+        return columns
 
     if lang_mode == "US":
         alphabet_col = (
             "colm2_US_upper_key" if alphabet_preference == "upper"
             else "colm3_US_lower_key"
         )
-        symbol_col = (
-            "colm4_US_symbol_key" if symbol_preference == "symbol"
-            else "colm5_US_prosign_key"
-        )
-        return ["colm1_US_number_key", alphabet_col, symbol_col]
+        columns = ["colm1_US_number_key", alphabet_col]
+        # Reverse lookup priority for a shared code is:
+        # symbol > ordinary prosign > key-control command.
+        if keycontrol_enabled:
+            columns.append("colm21_US_keycontrol_key")
+        if prosign_enabled:
+            columns.append("colm5_US_prosign_key")
+        if symbol_enabled:
+            columns.append("colm4_US_symbol_key")
+        return columns
 
     raise ValueError("lang_mode must be 'US' or 'JP'")
+
+
+ENTRY_COLUMNS_BY_LANGUAGE = {
+    "US": [
+        "colm1_US_number_key",
+        "colm2_US_upper_key",
+        "colm3_US_lower_key",
+        "colm4_US_symbol_key",
+        "colm5_US_prosign_key",
+        "colm21_US_keycontrol_key",
+        "colm19_US_whitespace_key",
+    ],
+    "JP": [
+        "colm7_JP_number_key",
+        "colm8_JP_upper_key",
+        "colm9_JP_lower_key",
+        "colm10_JP_overlapsymbol_key",
+        "colm11_JP_symbol_key",
+        "colm12_JP_hiragana_key",
+        "colm13_JP_katakana_key",
+        "colm14_JP_prosign_key",
+        "colm22_JP_keycontrol_key",
+        "colm20_JP_whitespace_key",
+    ],
+}
+
+WHITESPACE_COLUMNS_BY_LANGUAGE = {
+    "US": "colm19_US_whitespace_key",
+    "JP": "colm20_JP_whitespace_key",
+}
+
+
+
+OVERLAP_FLAG_COLUMNS = {
+    "US": {
+        "colm1_US_number_key": "B",
+        "colm2_US_upper_key": "C",
+        "colm3_US_lower_key": "D",
+        "colm4_US_symbol_key": "E",
+        "colm5_US_prosign_key": "F",
+    },
+    "JP": {
+        "colm7_JP_number_key": "H",
+        "colm8_JP_upper_key": "I",
+        "colm9_JP_lower_key": "J",
+        "colm10_JP_overlapsymbol_key": "K",
+        "colm11_JP_symbol_key": "L",
+        "colm12_JP_hiragana_key": "M",
+        "colm13_JP_katakana_key": "N",
+        "colm14_JP_prosign_key": "O",
+    },
+}
+
+
+def validate_overlap_flags(dataframe):
+    """Return rows where overlap flags disagree with occupied mapped-entry columns.
+
+    Literal-whitespace and key-control columns are intentionally excluded:
+    overlap flags describe only the original US B-F and JP H-O entry-column groups.
+    """
+    issues = []
+    flag_columns = {
+        "US": "colm6_US_overlap_flag",
+        "JP": "colm15_JP_overlap_flag",
+    }
+
+    for row_index, row in dataframe.iterrows():
+        # The TSV also contains a reference/instructions section after the
+        # numbered mapping records. Those rows have no standard or V7 code,
+        # so they are not eligible for entry-column/overlap-flag validation.
+        code_columns = (
+            "colm16_value_standardmorlus",
+            "colm18_value_v7morlus",
+        )
+        if all(column in dataframe.columns for column in code_columns):
+            if all(row[column] in (None, "", "None") for column in code_columns):
+                continue
+
+        for language, entry_columns in OVERLAP_FLAG_COLUMNS.items():
+            flag_column = flag_columns[language]
+            raw_flag = row[flag_column]
+            flag_tokens = (
+                [] if raw_flag is None or raw_flag == "None"
+                else str(raw_flag).split()
+            )
+            flagged = {token for token in flag_tokens if token != "-"}
+            actual = {
+                excel_column
+                for dataset_column, excel_column in entry_columns.items()
+                if row[dataset_column] not in (None, "", "None")
+            }
+            valid_flag_columns = set(entry_columns.values())
+            invalid = flagged - valid_flag_columns
+            missing = actual - flagged
+            stale = flagged - actual
+
+            if missing or stale or invalid:
+                issues.append({
+                    "row_index": row_index,
+                    "dataset_index": row.get("colm0_index"),
+                    "language": language,
+                    "flag_column": flag_column,
+                    "actual_columns": sorted(actual),
+                    "flagged_columns": sorted(flagged),
+                    "missing_flags": sorted(missing),
+                    "stale_flags": sorted(stale),
+                    "invalid_flags": sorted(invalid),
+                })
+
+    return issues
+
+
+def build_active_entry_columns(lang_mode, character_columns):
+    """Add the language's always-enabled literal-whitespace category."""
+    if lang_mode not in WHITESPACE_COLUMNS_BY_LANGUAGE:
+        raise ValueError("lang_mode must be 'US' or 'JP'")
+    return list(character_columns) + [WHITESPACE_COLUMNS_BY_LANGUAGE[lang_mode]]
+
+
+def split_entry_cell(value):
+    """Return searchable entries represented by one dataset cell."""
+    if value is None or value == "None":
+        return []
+
+    quoted_tokens = re.findall(r'"(\[[^"]+\])"', value)
+    if quoted_tokens:
+        reconstructed = "/".join('"{}"'.format(token) for token in quoted_tokens)
+        if reconstructed == value:
+            return quoted_tokens
+
+    return [value]
 
 
 class CodeMapper:
@@ -64,6 +212,71 @@ class CodeMapper:
             df.columns = ["COL_" + str(i) for i in range(df.shape[1])]
             df = df[4:].copy()
         return df
+
+    def build_entry_index(self, lang_mode, code_column_name):
+        """Build a searchable index for every entry in the selected language."""
+        if lang_mode not in ENTRY_COLUMNS_BY_LANGUAGE:
+            raise ValueError("lang_mode must be 'US' or 'JP'")
+
+        index = {}
+        for row_index, row in self.df.iterrows():
+            code = row[code_column_name]
+            if code == "None":
+                continue
+
+            for column in ENTRY_COLUMNS_BY_LANGUAGE[lang_mode]:
+                for entry in split_entry_cell(row[column]):
+                    index.setdefault(entry, []).append({
+                        "entry": entry,
+                        "row_index": row_index,
+                        "column": column,
+                        "source_column": column,
+                        "code": code,
+                    })
+
+        return index
+
+    def find_entry_candidates(self, entry, lang_mode, code_column_name):
+        """Find an entry in every key column for the selected language."""
+        return self.build_entry_index(lang_mode, code_column_name).get(entry, [])
+
+    def resolve_entry(
+        self, entry, lang_mode, active_columns, code_column_name, entry_index=None
+    ):
+        """Resolve one entry, rejecting entries excluded by current selectors."""
+        if entry_index is None:
+            candidates = self.find_entry_candidates(
+                entry, lang_mode, code_column_name
+            )
+        else:
+            candidates = entry_index.get(entry, [])
+        if not candidates:
+            return None
+
+        active_candidates = [
+            candidate for candidate in candidates
+            if candidate["column"] in active_columns
+        ]
+        if len(active_candidates) == 1:
+            return active_candidates[0]["code"]
+        if not active_candidates:
+            columns = ", ".join(sorted(set(
+                candidate["column"] for candidate in candidates
+            )))
+            raise ValueError(
+                "Entry {!r} exists only in non-selected column(s): {}".format(
+                    entry, columns
+                )
+            )
+
+        columns = ", ".join(sorted(set(
+            candidate["column"] for candidate in active_candidates
+        )))
+        raise ValueError(
+            "Entry {!r} is ambiguous in selected column(s): {}".format(
+                entry, columns
+            )
+        )
 
     def build_mapping(self, lang_mode, char_types, code_column_name):
         mappings = {}
@@ -99,7 +312,9 @@ class Application(tk.Tk):
         self.mapper = None
         self.kana_preference = tk.StringVar(value="hiragana")  # ひらがな／カタカナ選択
         self.alphabet_preference = tk.StringVar(value="upper")
-        self.symbol_preference = tk.StringVar(value="symbol")
+        self.symbol_enabled = tk.BooleanVar(value=True)
+        self.prosign_enabled = tk.BooleanVar(value=False)
+        self.keycontrol_enabled = tk.BooleanVar(value=False)
         self.setup_widgets()
 
     def setup_widgets(self):
@@ -167,14 +382,23 @@ class Application(tk.Tk):
         ).pack(side=tk.LEFT)
         self.alphabet_frame.pack(side="left", padx=5)
 
-        self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン符丁の入力対象")
-        tk.Radiobutton(
-            self.symbol_frame, text="記号", variable=self.symbol_preference, value="symbol"
+        self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン・キー制御符丁の入力対象")
+        tk.Checkbutton(
+            self.symbol_frame, text="記号", variable=self.symbol_enabled
         ).pack(side=tk.LEFT)
-        tk.Radiobutton(
-            self.symbol_frame, text="プロサイン符丁", variable=self.symbol_preference, value="prosign"
+        tk.Checkbutton(
+            self.symbol_frame, text="プロサイン符丁", variable=self.prosign_enabled
         ).pack(side=tk.LEFT)
+        self.keycontrol_checkbutton = tk.Checkbutton(
+            self.symbol_frame, text="キー制御符丁（欧文専用）",
+            variable=self.keycontrol_enabled,
+        )
+        self.keycontrol_checkbutton.pack(side=tk.LEFT)
         self.symbol_frame.pack(side="left", padx=5)
+
+        # Key-control commands are available only in US mode.
+        self.lang_mode.trace_add("write", self.update_keycontrol_availability)
+        self.update_keycontrol_availability()
 
         self.row3_frame.pack(pady=5)
 
@@ -199,6 +423,10 @@ class Application(tk.Tk):
         self.output_frame.pack()
         self.convert_widget_labelframe.pack(pady=5)
 
+    def update_keycontrol_availability(self, *_):
+        state = tk.NORMAL if self.lang_mode.get() == "US" else tk.DISABLED
+        self.keycontrol_checkbutton.configure(state=state)
+
     def load_file(self):
         path = filedialog.askopenfilename()
         if path:
@@ -210,7 +438,8 @@ class Application(tk.Tk):
             messagebox.showwarning("未読み込み", "データセットファイルを読み込んでください")
             return
 
-        input_str = self.input_text.get("1.0", tk.END).strip()
+        # Exclude Tkinter's implicit final newline without trimming user-entered spaces.
+        input_str = self.input_text.get("1.0", "end-1c")
         sep = self.separator_entry.get()
         lang = self.lang_mode.get()
         code_type = self.code_type.get()
@@ -220,29 +449,65 @@ class Application(tk.Tk):
             lang,
             self.kana_preference.get(),
             self.alphabet_preference.get(),
-            self.symbol_preference.get(),
+            self.symbol_enabled.get(),
+            self.prosign_enabled.get(),
+            self.keycontrol_enabled.get(),
         )
 
         code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
 
-        if direction == "to_code":
-            mapping = self.mapper.build_mapping(lang, char_cols, code_col)
-            output = self.to_code(input_str, mapping, sep)
-        else:
-            mapping = self.mapper.build_reverse_mapping(lang, char_cols, code_col)
-            output = self.to_text(input_str, mapping, sep)
+        try:
+            if direction == "to_code":
+                mapping = self.mapper.build_mapping(lang, char_cols, code_col)
+                entry_index = self.mapper.build_entry_index(lang, code_col)
+                active_entry_columns = build_active_entry_columns(lang, char_cols)
+                entry_resolver = lambda entry: self.mapper.resolve_entry(
+                    entry, lang, active_entry_columns, code_col, entry_index
+                )
+                output = self.to_code(input_str, mapping, sep, entry_resolver)
+            else:
+                # Whitespace is an always-enabled category in both directions.
+                reverse_columns = build_active_entry_columns(lang, char_cols)
+                mapping = self.mapper.build_reverse_mapping(lang, reverse_columns, code_col)
+                output = self.to_text(input_str, mapping, sep)
+        except ValueError as error:
+            messagebox.showerror("変換エラー", str(error))
+            return
 
         self.output_text.delete("1.0", tk.END)
         self.output_text.insert(tk.END, output)
 
-    def to_code(self, text, mapping, sep):
+    def to_code(self, text, mapping, sep, entry_resolver=None):
+        # Ignore line endings at the end of pasted input. Tk's end-1c removes
+        # its own implicit newline, but a newline included in pasted text remains.
+        # A physical line ending is not the explicit [Ret] key-control token.
+        text = text.rstrip("\r\n")
         result = []
-        for ch in text:
-            if ch in mapping:
-                result.append(mapping[ch])
-            else:
-                result.append(ch)
-        return sep.join(result)
+        index = 0
+        while index < len(text):
+            token = None
+            if text[index] == "[":
+                token_end = text.find("]", index + 1)
+                if token_end != -1:
+                    token = text[index:token_end + 1]
+
+            if token is not None:
+                code = entry_resolver(token) if entry_resolver else mapping.get(token)
+                if code is not None:
+                    result.append(code)
+                    index += len(token)
+                    continue
+
+            char = text[index]
+            code = entry_resolver(char) if entry_resolver else None
+            if code is None:
+                code = mapping.get(char, char)
+            result.append(code)
+            index += 1
+
+        # Separate every encoded token, including the final token. Empty input
+        # remains empty rather than producing a separator by itself.
+        return sep.join(result) + sep if result else ""
 
     def to_text(self, text, mapping, sep):
         parts = text.split(sep)
