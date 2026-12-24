@@ -22,16 +22,18 @@ class BracketedProsignTokenTests(unittest.TestCase):
     def test_nonempty_conversions_append_separator_after_final_token(self):
         mapping = {
             "A": "letter-code",
+            "a": "lowercase-code",
             "1": "number-code",
             "!": "symbol-code",
+            "あ": "kana-code",
             "[SOS]": "prosign-code",
             "[Tab]": "keycontrol-code",
             " ": "space-code",
         }
-        message = "A1![SOS][Tab] "
+        message = "Aa1!あ[SOS][Tab] "
         expected = (
-            "letter-code | number-code | symbol-code | prosign-code | "
-            "keycontrol-code | space-code | "
+            "letter-code | lowercase-code | number-code | symbol-code | "
+            "kana-code | prosign-code | keycontrol-code | space-code | "
         )
         self.assertEqual(
             Application.to_code(None, message, mapping, " | "), expected
