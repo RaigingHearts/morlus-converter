@@ -842,18 +842,18 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "838"	None	None	None	None	"[DDD]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"-..-..-.."	"んあっんあっんあっ"	None	None	None	None
 "839"	None	None	None	None	"[SOS]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"...---..."	"あっ･･･んっ･･･あっ･･･"	None	None	None	None
 "840"	None	None	None	None	"[OSO]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"---...---"	"んっ･･･あっ･･･んっ･･･"	None	None	None	None
-"841"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	".-.-.."	"あんあんあっ"	None	None	"[Ret]"	None
+"841"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	".-.-.."	"あんあんあっ"	None	None	"[Ret]"	None
 "842"	None	None	None	None	"[VA]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"...-.-"	"あっ･･･んあん"	None	None	"[Esc]"	None
-"843"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[ラタ]"	"- - - - - - - O"	"...-."	"あっ･･･んあ"	None	None	"[BaSp]"	None
-"844"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"......"	"あっ････････････"	None	None	"[Space]"	None
-"845"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"--....."	"んっあっ･････････"	None	None	"[IME]"	None
-"846"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[ホレ]"	"- - - - - - - O"	"-..---"	"んあっんっ･･･"	None	None	"[US-JP]"	None
-"847"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"-------"	"んっ･･･････････････"	None	None	"[Shift]"	None
-"848"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[ギ]"	"- - - - - - - O"	"-.-...."	"んあんあっ･･････"	None	None	"[→]"	None
-"849"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[ダリ]"	"- - - - - - - O"	"-...--."	"んあっ･･･んっあ"	None	None	"[←]"	None
-"850"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[ウエ]"	"- - - - - - - O"	"..--.--"	"あっんっあんっ"	None	None	"[↑]"	None
-"851"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	"[シタ]"	"- - - - - - - O"	"--.-.-."	"んっあんあんあ"	None	None	"[↓]"	None
-"852"	None	None	None	None	None	"- - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"..-----"	"あっんっ･････････"	None	None	"[Tab]"	None
+"843"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ラタ]"	"- - - - - - - O"	"...-."	"あっ･･･んあ"	None	None	"[BaSp]"	None
+"844"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"......"	"あっ････････････"	None	None	"[Space]"	None
+"845"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"--....."	"んっあっ･････････"	None	None	"[IME]"	None
+"846"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ホレ]"	"- - - - - - - O"	"-..---"	"んあっんっ･･･"	None	None	"[US-JP]"	None
+"847"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"-------"	"んっ･･･････････････"	None	None	"[Shift]"	None
+"848"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ギ]"	"- - - - - - - O"	"-.-...."	"んあんあっ･･････"	None	None	"[→]"	None
+"849"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ダリ]"	"- - - - - - - O"	"-...--."	"んあっ･･･んっあ"	None	None	"[←]"	None
+"850"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ウエ]"	"- - - - - - - O"	"..--.--"	"あっんっあんっ"	None	None	"[↑]"	None
+"851"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[シタ]"	"- - - - - - - O"	"--.-.-."	"んっあんあんあ"	None	None	"[↓]"	None
+"852"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"..-----"	"あっんっ･････････"	None	None	"[Tab]"	None
 "853"	None	None	None	None	"[HH]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"........"	"あっ･･････････････････"	None	None	None	None
 "854"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ホホ]"	"- - - - - - - O"	"-..-.."	"んあっんあっ"	None	None	None	None
 "855"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ウウ]"	"- - - - - - - O"	"..-..-"	"あっんあっん"	None	None	None	None
