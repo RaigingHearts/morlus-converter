@@ -37,6 +37,13 @@ class DatasetEntryLookupTests(unittest.TestCase):
     def make_mapper(self, rows):
         mapper = CodeMapper.__new__(CodeMapper)
         mapper.df = pd.DataFrame(rows)
+        # Keep compact fixtures compatible with the expanded dataset schema.
+        for column in (
+            "colm21_US_keycontrol_key",
+            "colm22_JP_keycontrol_key",
+        ):
+            if column not in mapper.df.columns:
+                mapper.df[column] = "None"
         return mapper
 
     def test_composite_prosign_cell_exposes_each_explicit_token(self):
@@ -357,6 +364,19 @@ class DatasetEntryLookupTests(unittest.TestCase):
         )
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
 
+
+    def test_repository_dataset_metadata_rows_match_header_width(self):
+        import os
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        with open(dataset_path, "r", encoding="utf-8") as dataset_file:
+            metadata_rows = [dataset_file.readline().rstrip("\\r\\n") for _ in range(4)]
+
+        field_counts = [len(row.split("\\t")) for row in metadata_rows]
+        self.assertEqual(field_counts, [23, 23, 23, 23])
 
     def test_repository_dataset_separates_keycontrol_tokens_from_prosigns(self):
         import os
