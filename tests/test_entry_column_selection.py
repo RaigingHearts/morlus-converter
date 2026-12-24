@@ -66,6 +66,8 @@ class BuildCharacterColumnsTests(unittest.TestCase):
     def test_reverse_mapping_keeps_symbol_priority_for_same_row_code(self):
         mapper = CodeMapper.__new__(CodeMapper)
         mapper.df = pd.DataFrame([{
+            "colm1_US_number_key": "None",
+            "colm2_US_upper_key": "None",
             "colm5_US_prosign_key": "[BT]",
             "colm4_US_symbol_key": "=",
             "colm18_value_v7morlus": "same-code",
