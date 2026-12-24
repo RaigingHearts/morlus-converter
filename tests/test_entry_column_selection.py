@@ -1,35 +1,43 @@
 import unittest
 
-from main import build_character_columns
+import pandas as pd
+
+from main import CodeMapper, build_character_columns
 
 
 class BuildCharacterColumnsTests(unittest.TestCase):
-    def test_us_uppercase_and_symbols_are_selected_by_default_values(self):
-        columns = build_character_columns("US", "hiragana", "upper", "symbol")
+    def test_us_default_keeps_existing_symbol_only_selection(self):
+        columns = build_character_columns("US", "hiragana", "upper")
+        self.assertEqual(
+            columns,
+            ["colm1_US_number_key", "colm2_US_upper_key", "colm4_US_symbol_key"],
+        )
+
+    def test_us_symbol_and_prosign_can_both_be_enabled(self):
+        columns = build_character_columns("US", "hiragana", "upper", True, True)
         self.assertEqual(
             columns,
             [
                 "colm1_US_number_key",
                 "colm2_US_upper_key",
+                "colm5_US_prosign_key",
                 "colm4_US_symbol_key",
             ],
         )
 
-    def test_us_lowercase_and_prosigns_are_exclusive_alternatives(self):
-        columns = build_character_columns("US", "hiragana", "lower", "prosign")
-        self.assertEqual(
-            columns,
-            [
-                "colm1_US_number_key",
-                "colm3_US_lower_key",
-                "colm5_US_prosign_key",
-            ],
-        )
-        self.assertNotIn("colm2_US_upper_key", columns)
-        self.assertNotIn("colm4_US_symbol_key", columns)
+    def test_us_symbol_only_and_prosign_only_selections(self):
+        symbol_only = build_character_columns("US", "hiragana", "upper", True, False)
+        prosign_only = build_character_columns("US", "hiragana", "upper", False, True)
+        neither = build_character_columns("US", "hiragana", "upper", False, False)
+        self.assertIn("colm4_US_symbol_key", symbol_only)
+        self.assertNotIn("colm5_US_prosign_key", symbol_only)
+        self.assertIn("colm5_US_prosign_key", prosign_only)
+        self.assertNotIn("colm4_US_symbol_key", prosign_only)
+        self.assertNotIn("colm4_US_symbol_key", neither)
+        self.assertNotIn("colm5_US_prosign_key", neither)
 
     def test_jp_keeps_overlap_symbol_and_selects_hiragana(self):
-        columns = build_character_columns("JP", "hiragana", "upper", "symbol")
+        columns = build_character_columns("JP", "hiragana", "upper")
         self.assertEqual(
             columns,
             [
@@ -41,8 +49,8 @@ class BuildCharacterColumnsTests(unittest.TestCase):
             ],
         )
 
-    def test_jp_lowercase_prosign_and_katakana_selection(self):
-        columns = build_character_columns("JP", "katakana", "lower", "prosign")
+    def test_jp_symbol_and_prosign_can_both_be_enabled(self):
+        columns = build_character_columns("JP", "katakana", "lower", True, True)
         self.assertEqual(
             columns,
             [
@@ -50,24 +58,35 @@ class BuildCharacterColumnsTests(unittest.TestCase):
                 "colm9_JP_lower_key",
                 "colm10_JP_overlapsymbol_key",
                 "colm14_JP_prosign_key",
+                "colm11_JP_symbol_key",
                 "colm13_JP_katakana_key",
             ],
         )
-        self.assertNotIn("colm8_JP_upper_key", columns)
-        self.assertNotIn("colm11_JP_symbol_key", columns)
-        self.assertNotIn("colm12_JP_hiragana_key", columns)
+
+    def test_reverse_mapping_keeps_symbol_priority_for_same_row_code(self):
+        mapper = CodeMapper.__new__(CodeMapper)
+        mapper.df = pd.DataFrame([{
+            "colm5_US_prosign_key": "[BT]",
+            "colm4_US_symbol_key": "=",
+            "colm18_value_v7morlus": "same-code",
+        }])
+        columns = build_character_columns("US", "hiragana", "upper", True, True)
+        self.assertEqual(
+            mapper.build_reverse_mapping("US", columns, "colm18_value_v7morlus"),
+            {"same-code": "="},
+        )
 
     def test_invalid_language_is_rejected(self):
         with self.assertRaises(ValueError):
-            build_character_columns("XX", "hiragana", "upper", "symbol")
+            build_character_columns("XX", "hiragana", "upper")
 
     def test_invalid_alphabet_preference_is_rejected(self):
         with self.assertRaises(ValueError):
-            build_character_columns("US", "hiragana", "both", "symbol")
+            build_character_columns("US", "hiragana", "both")
 
-    def test_invalid_symbol_preference_is_rejected(self):
+    def test_non_boolean_category_selection_is_rejected(self):
         with self.assertRaises(ValueError):
-            build_character_columns("US", "hiragana", "upper", "both")
+            build_character_columns("US", "hiragana", "upper", "symbol", False)
 
 
 if __name__ == "__main__":
