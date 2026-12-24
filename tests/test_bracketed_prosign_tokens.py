@@ -551,6 +551,54 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertIn(resolve("-"), output_units)
 
 
+    def test_final_keycontrol_code_roundtrips_without_trailing_separator(self):
+        import os
+        from main import build_active_entry_columns, build_character_columns
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        code_column = "colm18_value_v7morlus"
+        columns = build_character_columns(
+            "US", "hiragana", "lower",
+            symbol_enabled=True, prosign_enabled=False, keycontrol_enabled=True,
+        )
+        active_columns = build_active_entry_columns("US", columns)
+        forward_mapping = mapper.build_mapping("US", columns, code_column)
+        entry_index = mapper.build_entry_index("US", code_column)
+
+        def resolve(entry):
+            return mapper.resolve_entry(
+                entry, "US", active_columns, code_column, entry_index
+            )
+
+        reverse_mapping = mapper.build_reverse_mapping(
+            "US", active_columns, code_column
+        )
+        message = "[Tab][Ret]"
+        separator = "！！ "
+        encoded = Application.to_code(
+            None, message, forward_mapping, separator, resolve
+        )
+
+        # to_code joins tokens with separators but intentionally has no
+        # trailing separator after the final encoded token.
+        self.assertFalse(encoded.endswith(separator))
+        self.assertEqual(
+            Application.to_text(None, encoded, reverse_mapping, separator),
+            message,
+        )
+        # Adding a terminal separator must not change the decoded message.
+        self.assertEqual(
+            Application.to_text(
+                None, encoded + separator, reverse_mapping, separator
+            ),
+            message,
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()
