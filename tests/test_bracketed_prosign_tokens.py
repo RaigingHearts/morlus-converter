@@ -19,6 +19,25 @@ class BracketedProsignTokenTests(unittest.TestCase):
     def test_plain_letters_are_mapped_individually(self):
         self.assertEqual(self.encode("BT"), "B-code | T-code")
 
+    def test_nonempty_conversions_append_separator_after_final_token(self):
+        mapping = {
+            "A": "letter-code",
+            "1": "number-code",
+            "!": "symbol-code",
+            "[SOS]": "prosign-code",
+            "[Tab]": "keycontrol-code",
+            " ": "space-code",
+        }
+        message = "A1![SOS][Tab] "
+        expected = (
+            "letter-code | number-code | symbol-code | prosign-code | "
+            "keycontrol-code | space-code | "
+        )
+        self.assertEqual(
+            Application.to_code(None, message, mapping, " | "), expected
+        )
+        self.assertEqual(Application.to_code(None, "", mapping, " | "), "")
+
     def test_explicit_bracketed_prosign_is_mapped_as_one_token(self):
         self.assertEqual(self.encode("[BT]"), "BT-code")
 
@@ -583,17 +602,17 @@ class DatasetEntryLookupTests(unittest.TestCase):
             None, message, forward_mapping, separator, resolve
         )
 
-        # to_code joins tokens with separators but intentionally has no
-        # trailing separator after the final encoded token.
-        self.assertFalse(encoded.endswith(separator))
+        # Every encoded token, including the final one, has a separator.
+        self.assertTrue(encoded.endswith(separator))
         self.assertEqual(
             Application.to_text(None, encoded, reverse_mapping, separator),
             message,
         )
-        # Adding a terminal separator must not change the decoded message.
+        # Reverse conversion remains compatible with older output lacking it.
+        encoded_without_terminal_separator = encoded[:-len(separator)]
         self.assertEqual(
             Application.to_text(
-                None, encoded + separator, reverse_mapping, separator
+                None, encoded_without_terminal_separator, reverse_mapping, separator
             ),
             message,
         )
