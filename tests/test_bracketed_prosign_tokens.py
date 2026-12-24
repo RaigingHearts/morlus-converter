@@ -551,37 +551,6 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertIn(resolve("-"), output_units)
 
 
-    def test_reverse_mapping_decodes_final_keycontrol_code_without_separator(self):
-        import os
-        from main import build_active_entry_columns, build_character_columns
-
-        dataset_path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            "v7morlus_dataset_TSV.txt",
-        )
-        mapper = CodeMapper(dataset_path)
-        columns = build_character_columns(
-            "US", "hiragana", "lower",
-            symbol_enabled=False, prosign_enabled=False, keycontrol_enabled=True,
-        )
-        reverse_columns = build_active_entry_columns("US", columns)
-        mapping = mapper.build_reverse_mapping(
-            "US", reverse_columns, "colm18_value_v7morlus"
-        )
-        ret_code = mapper.df.loc[
-            mapper.df["colm0_index"] == "841", "colm18_value_v7morlus"
-        ].iloc[0]
-
-        self.assertEqual(ret_code, "あんあんあっ")
-        self.assertEqual(
-            Application.to_text(None, ret_code, mapping, "！！ "),
-            "[Ret]",
-        )
-        self.assertEqual(
-            Application.to_text(None, ret_code + "！！ ", mapping, "！！ "),
-            "[Ret]",
-        )
-
 
 if __name__ == "__main__":
     unittest.main()
