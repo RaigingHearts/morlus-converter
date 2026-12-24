@@ -373,9 +373,9 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "v7morlus_dataset_TSV.txt",
         )
         with open(dataset_path, "r", encoding="utf-8") as dataset_file:
-            metadata_rows = [dataset_file.readline().rstrip("\\r\\n") for _ in range(4)]
+            metadata_rows = [dataset_file.readline().rstrip("\r\n") for _ in range(4)]
 
-        field_counts = [len(row.split("\\t")) for row in metadata_rows]
+        field_counts = [len(row.split("\t")) for row in metadata_rows]
         self.assertEqual(field_counts, [23, 23, 23, 23])
 
     def test_repository_dataset_separates_keycontrol_tokens_from_prosigns(self):
