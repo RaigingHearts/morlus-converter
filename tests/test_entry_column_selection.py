@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from main import CodeMapper, build_character_columns
+from main import Application, CodeMapper, build_character_columns
 
 
 class BuildCharacterColumnsTests(unittest.TestCase):
@@ -48,6 +48,43 @@ class BuildCharacterColumnsTests(unittest.TestCase):
                 "colm12_JP_hiragana_key",
             ],
         )
+
+    def test_jp_keycontrol_selection_is_ignored(self):
+        columns = build_character_columns(
+            "JP", "hiragana", "upper",
+            symbol_enabled=True, prosign_enabled=True, keycontrol_enabled=True,
+        )
+        self.assertNotIn("colm22_JP_keycontrol_key", columns)
+        self.assertIn("colm14_JP_prosign_key", columns)
+
+    def test_keycontrol_checkbox_is_disabled_in_jp_and_enabled_in_us(self):
+        class FakeLanguageMode:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        class FakeCheckbutton:
+            def __init__(self):
+                self.state = None
+
+            def configure(self, **kwargs):
+                self.state = kwargs["state"]
+
+        class FakeApplication:
+            pass
+
+        app = FakeApplication()
+        app.lang_mode = FakeLanguageMode("JP")
+        app.keycontrol_checkbutton = FakeCheckbutton()
+        Application.update_keycontrol_availability(app)
+        self.assertEqual(app.keycontrol_checkbutton.state, "disabled")
+
+        app.lang_mode.value = "US"
+        Application.update_keycontrol_availability(app)
+        self.assertEqual(app.keycontrol_checkbutton.state, "normal")
+
 
     def test_jp_symbol_and_prosign_can_both_be_enabled(self):
         columns = build_character_columns("JP", "katakana", "lower", True, True)
