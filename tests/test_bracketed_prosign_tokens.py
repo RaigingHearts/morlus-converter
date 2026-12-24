@@ -366,10 +366,13 @@ class DatasetEntryLookupTests(unittest.TestCase):
 
         message = "[SOS] [SOS] N-126.83.27 W-219.74.83 [BT] PLEASE HELP ME [VA]"
         output = Application.to_code(None, message, mapping, "！！ ", resolve)
+        output_units = output.split("！！ ")
         self.assertTrue(output)
-        self.assertNotIn("[SOS]", output)
-        self.assertNotIn("[BT]", output)
-        self.assertNotIn("[VA]", output)
+        self.assertIn(resolve("[SOS]"), output_units)
+        self.assertIn(resolve("[BT]"), output_units)
+        self.assertIn(resolve("[VA]"), output_units)
+        self.assertIn(resolve("."), output_units)
+        self.assertIn(resolve("-"), output_units)
 
 
 if __name__ == "__main__":
