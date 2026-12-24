@@ -78,6 +78,50 @@ class BuildCharacterColumnsTests(unittest.TestCase):
             {"same-code": "="},
         )
 
+    def test_us_keycontrol_category_is_independently_selectable(self):
+        columns = build_character_columns(
+            "US", "hiragana", "upper",
+            symbol_enabled=False, prosign_enabled=False, keycontrol_enabled=True,
+        )
+        self.assertEqual(
+            columns,
+            ["colm1_US_number_key", "colm2_US_upper_key", "colm21_US_keycontrol_key"],
+        )
+
+    def test_keycontrol_precedes_prosign_for_reverse_mapping_priority(self):
+        mapper = CodeMapper.__new__(CodeMapper)
+        mapper.df = pd.DataFrame([{
+            "colm1_US_number_key": "None",
+            "colm2_US_upper_key": "None",
+            "colm5_US_prosign_key": "[VA]",
+            "colm21_US_keycontrol_key": "[Esc]",
+            "colm4_US_symbol_key": "None",
+            "colm18_value_v7morlus": "shared-code",
+        }])
+        both = build_character_columns(
+            "US", "hiragana", "upper",
+            symbol_enabled=False, prosign_enabled=True, keycontrol_enabled=True,
+        )
+        keycontrol_only = build_character_columns(
+            "US", "hiragana", "upper",
+            symbol_enabled=False, prosign_enabled=False, keycontrol_enabled=True,
+        )
+        self.assertEqual(
+            mapper.build_reverse_mapping("US", both, "colm18_value_v7morlus"),
+            {"shared-code": "[VA]"},
+        )
+        self.assertEqual(
+            mapper.build_reverse_mapping("US", keycontrol_only, "colm18_value_v7morlus"),
+            {"shared-code": "[Esc]"},
+        )
+
+    def test_keycontrol_selection_requires_boolean(self):
+        with self.assertRaises(ValueError):
+            build_character_columns(
+                "US", "hiragana", "upper",
+                symbol_enabled=True, prosign_enabled=False, keycontrol_enabled="yes",
+            )
+
     def test_invalid_language_is_rejected(self):
         with self.assertRaises(ValueError):
             build_character_columns("XX", "hiragana", "upper")

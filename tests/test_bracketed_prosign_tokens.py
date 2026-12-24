@@ -358,6 +358,73 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(selected, ["colm1_US_number_key", "colm5_US_prosign_key"])
 
 
+    def test_repository_dataset_separates_keycontrol_tokens_from_prosigns(self):
+        import os
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        self.assertIn("colm21_US_keycontrol_key", mapper.df.columns)
+        self.assertIn("colm22_JP_keycontrol_key", mapper.df.columns)
+
+        expected = {
+            "841": "[Ret]",
+            "842": "[Esc]",
+            "843": "[BaSp]",
+            "844": "[Space]",
+            "845": "[IME]",
+            "846": "[US-JP]",
+            "847": "[Shift]",
+            "848": "[→]",
+            "849": "[←]",
+            "850": "[↑]",
+            "851": "[↓]",
+            "852": "[Tab]",
+        }
+        for dataset_index, token in expected.items():
+            row = mapper.df[mapper.df["colm0_index"] == dataset_index].iloc[0]
+            self.assertEqual(row["colm21_US_keycontrol_key"], token)
+            self.assertEqual(row["colm5_US_prosign_key"], "None")
+
+        shared_code_row = mapper.df[mapper.df["colm0_index"] == "842"].iloc[0]
+        self.assertEqual(shared_code_row["colm5_US_prosign_key"], "[VA]")
+        self.assertEqual(shared_code_row["colm21_US_keycontrol_key"], "[Esc]")
+        self.assertEqual(shared_code_row["colm22_JP_keycontrol_key"], "None")
+
+    def test_keycontrol_entry_index_and_selector_enforcement(self):
+        import os
+        from main import build_active_entry_columns, build_character_columns
+
+        dataset_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "v7morlus_dataset_TSV.txt",
+        )
+        mapper = CodeMapper(dataset_path)
+        index = mapper.build_entry_index("US", "colm18_value_v7morlus")
+        self.assertEqual(index["[Esc]"][0]["column"], "colm21_US_keycontrol_key")
+        columns = build_character_columns(
+            "US", "hiragana", "upper",
+            symbol_enabled=False, prosign_enabled=False, keycontrol_enabled=True,
+        )
+        active = build_active_entry_columns("US", columns)
+        self.assertEqual(
+            mapper.resolve_entry("[Esc]", "US", active, "colm18_value_v7morlus", index),
+            "...-.-",
+        )
+        with self.assertRaisesRegex(ValueError, "non-selected"):
+            mapper.resolve_entry(
+                "[Esc]", "US",
+                build_active_entry_columns(
+                    "US", build_character_columns(
+                        "US", "hiragana", "upper",
+                        symbol_enabled=False, prosign_enabled=True,
+                    )
+                ),
+                "colm18_value_v7morlus", index,
+            )
+
     def test_repository_row_105_morse_values_are_separate_tsv_fields(self):
         import os
 
@@ -372,7 +439,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
 
         self.assertEqual(row[16], "-.-../..")
         self.assertEqual(row[17], "んあんあっ／／／あっ")
-        self.assertEqual(len(row), 20)
+        self.assertEqual(len(row), 22)
 
 
     def test_repository_overlap_flags_match_entry_columns(self):

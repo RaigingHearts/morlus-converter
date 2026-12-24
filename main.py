@@ -9,13 +9,19 @@ import pandas as pd
 
 def build_character_columns(
     lang_mode, kana_preference, alphabet_preference,
-    symbol_enabled=True, prosign_enabled=False,
+    symbol_enabled=True, prosign_enabled=False, keycontrol_enabled=False,
 ):
-    """Return enabled columns; symbol and prosign categories are independent."""
+    """Return enabled columns with key-control commands before ordinary prosigns."""
     if alphabet_preference not in ("upper", "lower"):
         raise ValueError("alphabet_preference must be 'upper' or 'lower'")
-    if not isinstance(symbol_enabled, bool) or not isinstance(prosign_enabled, bool):
-        raise ValueError("symbol_enabled and prosign_enabled must be bool values")
+    if (
+        not isinstance(symbol_enabled, bool)
+        or not isinstance(prosign_enabled, bool)
+        or not isinstance(keycontrol_enabled, bool)
+    ):
+        raise ValueError(
+            "symbol_enabled, prosign_enabled and keycontrol_enabled must be bool values"
+        )
 
     if lang_mode == "JP":
         alphabet_col = (
@@ -31,8 +37,10 @@ def build_character_columns(
             alphabet_col,
             "colm10_JP_overlapsymbol_key",
         ]
-        # Keep symbol after prosign so reverse lookup retains symbol priority
-        # when both categories contain the same code in one dataset row.
+        # Reverse lookup priority for a shared code is:
+        # symbol > ordinary prosign > key-control command.
+        if keycontrol_enabled:
+            columns.append("colm22_JP_keycontrol_key")
         if prosign_enabled:
             columns.append("colm14_JP_prosign_key")
         if symbol_enabled:
@@ -46,6 +54,10 @@ def build_character_columns(
             else "colm3_US_lower_key"
         )
         columns = ["colm1_US_number_key", alphabet_col]
+        # Reverse lookup priority for a shared code is:
+        # symbol > ordinary prosign > key-control command.
+        if keycontrol_enabled:
+            columns.append("colm21_US_keycontrol_key")
         if prosign_enabled:
             columns.append("colm5_US_prosign_key")
         if symbol_enabled:
@@ -62,6 +74,7 @@ ENTRY_COLUMNS_BY_LANGUAGE = {
         "colm3_US_lower_key",
         "colm4_US_symbol_key",
         "colm5_US_prosign_key",
+        "colm21_US_keycontrol_key",
         "colm19_US_whitespace_key",
     ],
     "JP": [
@@ -73,6 +86,7 @@ ENTRY_COLUMNS_BY_LANGUAGE = {
         "colm12_JP_hiragana_key",
         "colm13_JP_katakana_key",
         "colm14_JP_prosign_key",
+        "colm22_JP_keycontrol_key",
         "colm20_JP_whitespace_key",
     ],
 }
@@ -108,8 +122,8 @@ OVERLAP_FLAG_COLUMNS = {
 def validate_overlap_flags(dataframe):
     """Return rows where overlap flags disagree with occupied mapped-entry columns.
 
-    Literal-whitespace columns are intentionally excluded: the dataset's overlap
-    flags describe only the original US B-F and JP H-O entry-column groups.
+    Literal-whitespace and key-control columns are intentionally excluded:
+    overlap flags describe only the original US B-F and JP H-O entry-column groups.
     """
     issues = []
     flag_columns = {
@@ -302,6 +316,7 @@ class Application(tk.Tk):
         self.alphabet_preference = tk.StringVar(value="upper")
         self.symbol_enabled = tk.BooleanVar(value=True)
         self.prosign_enabled = tk.BooleanVar(value=False)
+        self.keycontrol_enabled = tk.BooleanVar(value=False)
         self.setup_widgets()
 
     def setup_widgets(self):
@@ -369,12 +384,15 @@ class Application(tk.Tk):
         ).pack(side=tk.LEFT)
         self.alphabet_frame.pack(side="left", padx=5)
 
-        self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン符丁の入力対象")
+        self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン・キー制御符丁の入力対象")
         tk.Checkbutton(
             self.symbol_frame, text="記号", variable=self.symbol_enabled
         ).pack(side=tk.LEFT)
         tk.Checkbutton(
             self.symbol_frame, text="プロサイン符丁", variable=self.prosign_enabled
+        ).pack(side=tk.LEFT)
+        tk.Checkbutton(
+            self.symbol_frame, text="キー制御符丁", variable=self.keycontrol_enabled
         ).pack(side=tk.LEFT)
         self.symbol_frame.pack(side="left", padx=5)
 
@@ -425,6 +443,7 @@ class Application(tk.Tk):
             self.alphabet_preference.get(),
             self.symbol_enabled.get(),
             self.prosign_enabled.get(),
+            self.keycontrol_enabled.get(),
         )
 
         code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
