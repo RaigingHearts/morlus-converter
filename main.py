@@ -7,44 +7,50 @@ from tkinter import filedialog, messagebox
 import pandas as pd
 
 
-def build_character_columns(lang_mode, kana_preference, alphabet_preference, symbol_preference):
-    """Return the dataset columns enabled by the current entry-category choices."""
+def build_character_columns(
+    lang_mode, kana_preference, alphabet_preference,
+    symbol_enabled=True, prosign_enabled=False,
+):
+    """Return enabled columns; symbol and prosign categories are independent."""
     if alphabet_preference not in ("upper", "lower"):
         raise ValueError("alphabet_preference must be 'upper' or 'lower'")
-    if symbol_preference not in ("symbol", "prosign"):
-        raise ValueError("symbol_preference must be 'symbol' or 'prosign'")
+    if not isinstance(symbol_enabled, bool) or not isinstance(prosign_enabled, bool):
+        raise ValueError("symbol_enabled and prosign_enabled must be bool values")
 
     if lang_mode == "JP":
         alphabet_col = (
             "colm8_JP_upper_key" if alphabet_preference == "upper"
             else "colm9_JP_lower_key"
         )
-        symbol_col = (
-            "colm11_JP_symbol_key" if symbol_preference == "symbol"
-            else "colm14_JP_prosign_key"
-        )
         kana_col = (
             "colm12_JP_hiragana_key" if kana_preference == "hiragana"
             else "colm13_JP_katakana_key"
         )
-        return [
+        columns = [
             "colm7_JP_number_key",
             alphabet_col,
             "colm10_JP_overlapsymbol_key",
-            symbol_col,
-            kana_col,
         ]
+        # Keep symbol after prosign so reverse lookup retains symbol priority
+        # when both categories contain the same code in one dataset row.
+        if prosign_enabled:
+            columns.append("colm14_JP_prosign_key")
+        if symbol_enabled:
+            columns.append("colm11_JP_symbol_key")
+        columns.append(kana_col)
+        return columns
 
     if lang_mode == "US":
         alphabet_col = (
             "colm2_US_upper_key" if alphabet_preference == "upper"
             else "colm3_US_lower_key"
         )
-        symbol_col = (
-            "colm4_US_symbol_key" if symbol_preference == "symbol"
-            else "colm5_US_prosign_key"
-        )
-        return ["colm1_US_number_key", alphabet_col, symbol_col]
+        columns = ["colm1_US_number_key", alphabet_col]
+        if prosign_enabled:
+            columns.append("colm5_US_prosign_key")
+        if symbol_enabled:
+            columns.append("colm4_US_symbol_key")
+        return columns
 
     raise ValueError("lang_mode must be 'US' or 'JP'")
 
@@ -294,7 +300,8 @@ class Application(tk.Tk):
         self.mapper = None
         self.kana_preference = tk.StringVar(value="hiragana")  # ひらがな／カタカナ選択
         self.alphabet_preference = tk.StringVar(value="upper")
-        self.symbol_preference = tk.StringVar(value="symbol")
+        self.symbol_enabled = tk.BooleanVar(value=True)
+        self.prosign_enabled = tk.BooleanVar(value=False)
         self.setup_widgets()
 
     def setup_widgets(self):
@@ -363,11 +370,11 @@ class Application(tk.Tk):
         self.alphabet_frame.pack(side="left", padx=5)
 
         self.symbol_frame = tk.LabelFrame(self.row3_frame, text="記号・プロサイン符丁の入力対象")
-        tk.Radiobutton(
-            self.symbol_frame, text="記号", variable=self.symbol_preference, value="symbol"
+        tk.Checkbutton(
+            self.symbol_frame, text="記号", variable=self.symbol_enabled
         ).pack(side=tk.LEFT)
-        tk.Radiobutton(
-            self.symbol_frame, text="プロサイン符丁", variable=self.symbol_preference, value="prosign"
+        tk.Checkbutton(
+            self.symbol_frame, text="プロサイン符丁", variable=self.prosign_enabled
         ).pack(side=tk.LEFT)
         self.symbol_frame.pack(side="left", padx=5)
 
@@ -415,7 +422,8 @@ class Application(tk.Tk):
             lang,
             self.kana_preference.get(),
             self.alphabet_preference.get(),
-            self.symbol_preference.get(),
+            self.symbol_enabled.get(),
+            self.prosign_enabled.get(),
         )
 
         code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
