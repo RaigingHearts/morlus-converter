@@ -493,7 +493,9 @@ class Application(tk.Tk):
             result.append(code)
             index += 1
 
-        return sep.join(result)
+        # Separate every encoded token, including the final token. Empty input
+        # remains empty rather than producing a separator by itself.
+        return sep.join(result) + sep if result else ""
 
     def to_text(self, text, mapping, sep):
         parts = text.split(sep)
