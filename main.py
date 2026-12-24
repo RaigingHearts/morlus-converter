@@ -470,6 +470,10 @@ class Application(tk.Tk):
         self.output_text.insert(tk.END, output)
 
     def to_code(self, text, mapping, sep, entry_resolver=None):
+        # Ignore line endings at the end of pasted input. Tk's end-1c removes
+        # its own implicit newline, but a newline included in pasted text remains.
+        # A physical line ending is not the explicit [Ret] key-control token.
+        text = text.rstrip("\r\n")
         result = []
         index = 0
         while index < len(text):
