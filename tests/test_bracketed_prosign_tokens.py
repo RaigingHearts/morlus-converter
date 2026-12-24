@@ -570,7 +570,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertIn(resolve("-"), output_units)
 
 
-    def test_final_keycontrol_code_roundtrips_without_trailing_separator(self):
+    def test_final_keycontrol_code_roundtrips_with_terminal_separator(self):
         import os
         from main import build_active_entry_columns, build_character_columns
 
