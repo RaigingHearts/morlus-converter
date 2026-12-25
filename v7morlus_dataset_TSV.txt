@@ -162,28 +162,28 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "158"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"げょ"	"ゲョ"	None	"- - - - - M N -"	"-.--/../--/..-----"	"んあんっ／／／あっ／／／んっ／／／あっんっ･････････"	None	None	None	None
 "159"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"げっ"	"ゲッ"	None	"- - - - - M N -"	"-.--/../.--./..-----"	"んあんっ／／／あっ／／／あんっあ／／／あっんっ･････････"	None	None	None	None
 "160"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"げゎ"	"ゲヮ"	None	"- - - - - M N -"	"-.--/../-.-/..-----"	"んあんっ／／／あっ／／／んあん／／／あっんっ･････････"	None	None	None	None
-"161"	None	None	None	"\"	None	"- - - E -"	None	None	None	None	None	"こ"	"コ"	None	"- - - - - M N -"	".----."	"あんっ･･････あ"	None	None	None	None
-"162"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぁ"	"コァ"	None	"- - - - - M N -"	".----./--.--/..-----"	"あんっ･･････あ／／／んっあんっ／／／あっんっ･････････"	None	None	None	None
-"163"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぃ"	"コィ"	None	"- - - - - M N -"	".----./.-/..-----"	"あんっ･･････あ／／／あん／／／あっんっ･････････"	None	None	None	None
-"164"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぅ"	"コゥ"	None	"- - - - - M N -"	".----./..-/..-----"	"あんっ･･････あ／／／あっん／／／あっんっ･････････"	None	None	None	None
-"165"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぇ"	"コェ"	None	"- - - - - M N -"	".----./-.---/..-----"	"あんっ･･････あ／／／んあんっ･･･／／／あっんっ･････････"	None	None	None	None
-"166"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぉ"	"コォ"	None	"- - - - - M N -"	".----./.-.../..-----"	"あんっ･･････あ／／／あんあっ･･･／／／あっんっ･････････"	None	None	None	None
-"167"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゃ"	"コャ"	None	"- - - - - M N -"	".----./.--/..-----"	"あんっ･･････あ／／／あんっ／／／あっんっ･････････"	None	None	None	None
-"168"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゅ"	"コュ"	None	"- - - - - M N -"	".----./-..--/..-----"	"あんっ･･････あ／／／んあっんっ／／／あっんっ･････････"	None	None	None	None
-"169"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こょ"	"コョ"	None	"- - - - - M N -"	".----./--/..-----"	"あんっ･･････あ／／／んっ／／／あっんっ･････････"	None	None	None	None
-"170"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こっ"	"コッ"	None	"- - - - - M N -"	".----./.--./..-----"	"あんっ･･････あ／／／あんっあ／／／あっんっ･････････"	None	None	None	None
-"171"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゎ"	"コヮ"	None	"- - - - - M N -"	".----./-.-/..-----"	"あんっ･･････あ／／／んあん／／／あっんっ･････････"	None	None	None	None
-"172"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ご"	"ゴ"	None	"- - - - - M N -"	".----./.."	"あんっ･･････あ／／／あっ"	None	None	None	None
-"173"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぁ"	"ゴァ"	None	"- - - - - M N -"	".----./../--.--/..-----"	"あんっ･･････あ／／／あっ／／／んっあんっ／／／あっんっ･････････"	None	None	None	None
-"174"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぃ"	"ゴィ"	None	"- - - - - M N -"	".----./../.-/..-----"	"あんっ･･････あ／／／あっ／／／あん／／／あっんっ･････････"	None	None	None	None
-"175"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぅ"	"ゴゥ"	None	"- - - - - M N -"	".----./../..-/..-----"	"あんっ･･････あ／／／あっ／／／あっん／／／あっんっ･････････"	None	None	None	None
-"176"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぇ"	"ゴェ"	None	"- - - - - M N -"	".----./../-.---/..-----"	"あんっ･･････あ／／／あっ／／／んあんっ･･･／／／あっんっ･････････"	None	None	None	None
-"177"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぉ"	"ゴォ"	None	"- - - - - M N -"	".----./../.-.../..-----"	"あんっ･･････あ／／／あっ／／／あんあっ･･･／／／あっんっ･････････"	None	None	None	None
-"178"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゃ"	"ゴャ"	None	"- - - - - M N -"	".----./../.--/..-----"	"あんっ･･････あ／／／あっ／／／あんっ／／／あっんっ･････････"	None	None	None	None
-"179"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゅ"	"ゴュ"	None	"- - - - - M N -"	".----./../-..--/..-----"	"あんっ･･････あ／／／あっ／／／んあっんっ／／／あっんっ･････････"	None	None	None	None
-"180"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごょ"	"ゴョ"	None	"- - - - - M N -"	".----./../--/..-----"	"あんっ･･････あ／／／あっ／／／んっ／／／あっんっ･････････"	None	None	None	None
-"181"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごっ"	"ゴッ"	None	"- - - - - M N -"	".----./../.--./..-----"	"あんっ･･････あ／／／あっ／／／あんっあ／／／あっんっ･････････"	None	None	None	None
-"182"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゎ"	"ゴヮ"	None	"- - - - - M N -"	".----./../-.-/..-----"	"あんっ･･････あ／／／あっ／／／んあん／／／あっんっ･････････"	None	None	None	None
+"161"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こ"	"コ"	None	"- - - - - M N -"	"----"	"んっ･･････"	None	None	None	None
+"162"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぁ"	"コァ"	None	"- - - - - M N -"	"----/--.--/..-----"	"んっ･･････／／／んっあんっ／／／あっんっ･････････"	None	None	None	None
+"163"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぃ"	"コィ"	None	"- - - - - M N -"	"----/.-/..-----"	"んっ･･････／／／あん／／／あっんっ･････････"	None	None	None	None
+"164"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぅ"	"コゥ"	None	"- - - - - M N -"	"----/..-/..-----"	"んっ･･････／／／あっん／／／あっんっ･････････"	None	None	None	None
+"165"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぇ"	"コェ"	None	"- - - - - M N -"	"----/-.---/..-----"	"んっ･･････／／／んあんっ･･･／／／あっんっ･････････"	None	None	None	None
+"166"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こぉ"	"コォ"	None	"- - - - - M N -"	"----/.-.../..-----"	"んっ･･････／／／あんあっ･･･／／／あっんっ･････････"	None	None	None	None
+"167"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゃ"	"コャ"	None	"- - - - - M N -"	"----/.--/..-----"	"んっ･･････／／／あんっ／／／あっんっ･････････"	None	None	None	None
+"168"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゅ"	"コュ"	None	"- - - - - M N -"	"----/-..--/..-----"	"んっ･･････／／／んあっんっ／／／あっんっ･････････"	None	None	None	None
+"169"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こょ"	"コョ"	None	"- - - - - M N -"	"----/--/..-----"	"んっ･･････／／／んっ／／／あっんっ･････････"	None	None	None	None
+"170"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こっ"	"コッ"	None	"- - - - - M N -"	"----/.--./..-----"	"んっ･･････／／／あんっあ／／／あっんっ･････････"	None	None	None	None
+"171"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"こゎ"	"コヮ"	None	"- - - - - M N -"	"----/-.-/..-----"	"んっ･･････／／／んあん／／／あっんっ･････････"	None	None	None	None
+"172"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ご"	"ゴ"	None	"- - - - - M N -"	"----/.."	"んっ･･････／／／あっ"	None	None	None	None
+"173"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぁ"	"ゴァ"	None	"- - - - - M N -"	"----/../--.--/..-----"	"んっ･･････／／／あっ／／／んっあんっ／／／あっんっ･････････"	None	None	None	None
+"174"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぃ"	"ゴィ"	None	"- - - - - M N -"	"----/../.-/..-----"	"んっ･･････／／／あっ／／／あん／／／あっんっ･････････"	None	None	None	None
+"175"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぅ"	"ゴゥ"	None	"- - - - - M N -"	"----/../..-/..-----"	"んっ･･････／／／あっ／／／あっん／／／あっんっ･････････"	None	None	None	None
+"176"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぇ"	"ゴェ"	None	"- - - - - M N -"	"----/../-.---/..-----"	"んっ･･････／／／あっ／／／んあんっ･･･／／／あっんっ･････････"	None	None	None	None
+"177"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごぉ"	"ゴォ"	None	"- - - - - M N -"	"----/../.-.../..-----"	"んっ･･････／／／あっ／／／あんあっ･･･／／／あっんっ･････････"	None	None	None	None
+"178"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゃ"	"ゴャ"	None	"- - - - - M N -"	"----/../.--/..-----"	"んっ･･････／／／あっ／／／あんっ／／／あっんっ･････････"	None	None	None	None
+"179"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゅ"	"ゴュ"	None	"- - - - - M N -"	"----/../-..--/..-----"	"んっ･･････／／／あっ／／／んあっんっ／／／あっんっ･････････"	None	None	None	None
+"180"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごょ"	"ゴョ"	None	"- - - - - M N -"	"----/../--/..-----"	"んっ･･････／／／あっ／／／んっ／／／あっんっ･････････"	None	None	None	None
+"181"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごっ"	"ゴッ"	None	"- - - - - M N -"	"----/../.--./..-----"	"んっ･･････／／／あっ／／／あんっあ／／／あっんっ･････････"	None	None	None	None
+"182"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"ごゎ"	"ゴヮ"	None	"- - - - - M N -"	"----/../-.-/..-----"	"んっ･･････／／／あっ／／／んあん／／／あっんっ･････････"	None	None	None	None
 "183"	None	None	None	None	"[KA]"	"- - - - F"	None	None	None	None	None	"さ"	"サ"	None	"- - - - - M N -"	"-.-.-"	"んあんあん"	None	None	None	None
 "184"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"さぁ"	"サァ"	None	"- - - - - M N -"	"-.-.-/--.--/..-----"	"んあんあん／／／んっあんっ／／／あっんっ･････････"	None	None	None	None
 "185"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	"さぃ"	"サィ"	None	"- - - - - M N -"	"-.-.-/.-/..-----"	"んあんあん／／／あん／／／あっんっ･････････"	None	None	None	None
@@ -830,7 +830,7 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "826"	None	None	None	";"	None	"- - - E -"	None	None	None	None	"；"	None	None	None	"- - - - L - - -"	"-.-.-."	"んあんあんあ"	None	None	None	None
 "827"	None	None	None	"-"	None	"- - - E -"	None	None	None	None	"―"	None	None	None	"- - - - L - - -"	"-....-"	"んあっ･･････ん"	None	None	None	None
 "828"	None	None	None	"_"	None	"- - - E -"	None	None	None	None	"＿"	None	None	None	"- - - - L - - -"	"..--.-"	"あっんっあん"	None	None	None	None
-"829"	None	None	None	"'"	None	"- - - E -"	None	None	None	None	"’"	None	None	None	"- - - - L - - -"	"..----.."	"あっんっ･･････あっ"	None	None	None	None
+"829"	None	None	None	"'"	None	"- - - E -"	None	None	None	None	"’"	None	None	None	"- - - - L - - -"	".----."	"あんっ･･････あ"	None	None	None	None
 "830"	None	None	None	""""	None	"- - - E -"	None	None	None	None	"”"	None	None	None	"- - - - L - - -"	"..-..-.."	"あっんあっんあっ"	None	None	None	None
 "831"	None	None	None	"$"	None	"- - - E -"	None	None	None	None	"＄"	None	None	None	"- - - - L - - -"	"...-..-"	"あっ･･･んあっん"	None	None	None	None
 "832"	None	None	None	"@"	None	"- - - E -"	None	None	None	None	"＠"	None	None	None	"- - - - L - - -"	".--.-."	"あんっあんあ"	None	None	None	None
@@ -857,6 +857,7 @@ colm0_index	colm1_US_number_key	colm2_US_upper_key	colm3_US_lower_key	colm4_US_s
 "853"	None	None	None	None	"[HH]"	"- - - - F"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"........"	"あっ･･････････････････"	None	None	None	None
 "854"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ホホ]"	"- - - - - - - O"	"-..-.."	"んあっんあっ"	None	None	None	None
 "855"	None	None	None	None	None	"- - - - -"	None	None	None	None	None	None	None	"[ウウ]"	"- - - - - - - O"	"..-..-"	"あっんあっん"	None	None	None	None
+"856"	None	None	None	"\"	None	"- - - E -"	None	None	None	None	None	None	None	None	"- - - - - - - -"	"-.----"	"んあんっ･･････"	None	None	None	None
 
 
 
