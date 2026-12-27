@@ -524,7 +524,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm11_US_symbol_key": "None",
             "colm12_US_prosign_key": "None",
             "colm13_US_keycontrol_key": "None",
-            "colm3_US_overlap_flag": "C X",
+            "colm3_US_overlap_flag": "H X",
             "colm6_JP_number_key": "None",
             "colm8_JP_whitespace_key": "None",
             "colm14_JP_upper_key": "None",
@@ -551,7 +551,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
         issues = validate_overlap_flags(dataframe)
         us_issue = next(issue for issue in issues if issue["language"] == "US")
         self.assertEqual(us_issue["missing_flags"], ["F"])
-        self.assertEqual(us_issue["stale_flags"], ["C", "X"])
+        self.assertEqual(us_issue["stale_flags"], ["H", "X"])
         self.assertEqual(us_issue["invalid_flags"], ["X"])
         self.assertEqual(us_issue["dataset_index"], "test-row")
 
