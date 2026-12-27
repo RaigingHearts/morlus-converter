@@ -550,7 +550,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
 
         issues = validate_overlap_flags(dataframe)
         us_issue = next(issue for issue in issues if issue["language"] == "US")
-        self.assertEqual(us_issue["missing_flags"], ["B"])
+        self.assertEqual(us_issue["missing_flags"], ["F"])
         self.assertEqual(us_issue["stale_flags"], ["C", "X"])
         self.assertEqual(us_issue["invalid_flags"], ["X"])
         self.assertEqual(us_issue["dataset_index"], "test-row")
