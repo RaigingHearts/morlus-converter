@@ -23,28 +23,35 @@ class DatasetMorseSymbolAssignmentTests(unittest.TestCase):
         return matches.iloc[0]
 
     def rows_with_standard_code(self, code):
-        return self.df[self.df["colm16_value_standardmorlus"] == code]
+        return self.df[self.df["colm1_value_standardmorlus"] == code]
+
+    def test_double_quote_is_loaded_as_us_symbol(self):
+        row = self.row(824)
+
+        self.assertEqual(row["colm11_US_symbol_key"], '"')
+        self.assertEqual(row["colm1_value_standardmorlus"], ".-..-.")
+
 
     def test_backslash_uses_scout_mapping_in_us_symbol_column(self):
-        row = self.row(856)
+        row = self.row(855)
 
-        self.assertEqual(row["colm4_US_symbol_key"], "\\")
-        self.assertEqual(row["colm16_value_standardmorlus"], "-.----")
-        self.assertEqual(row["colm18_value_v7morlus"], "んあんっ･･････")
-        self.assertEqual(row["colm12_JP_hiragana_key"], "None")
-        self.assertEqual(row["colm13_JP_katakana_key"], "None")
+        self.assertEqual(row["colm11_US_symbol_key"], "\\")
+        self.assertEqual(row["colm1_value_standardmorlus"], "-.----")
+        self.assertEqual(row["colm2_value_v7morlus"], "んあんっ･･････")
+        self.assertEqual(row["colm18_JP_hiragana_key"], "None")
+        self.assertEqual(row["colm19_JP_katakana_key"], "None")
 
         matches = self.rows_with_standard_code("-.----")
-        self.assertEqual(matches["colm0_index"].tolist(), ["856"])
+        self.assertEqual(matches["colm0_index"].tolist(), ["855"])
 
     def test_ko_uses_japanese_morse_mapping_and_not_us_symbol_column(self):
         row = self.row(161)
 
-        self.assertEqual(row["colm4_US_symbol_key"], "None")
-        self.assertEqual(row["colm12_JP_hiragana_key"], "こ")
-        self.assertEqual(row["colm13_JP_katakana_key"], "コ")
-        self.assertEqual(row["colm16_value_standardmorlus"], "----")
-        self.assertEqual(row["colm18_value_v7morlus"], "んっ･･････")
+        self.assertEqual(row["colm11_US_symbol_key"], "None")
+        self.assertEqual(row["colm18_JP_hiragana_key"], "こ")
+        self.assertEqual(row["colm19_JP_katakana_key"], "コ")
+        self.assertEqual(row["colm1_value_standardmorlus"], "----")
+        self.assertEqual(row["colm2_value_v7morlus"], "んっ･･････")
 
         matches = self.rows_with_standard_code("----")
         self.assertEqual(matches["colm0_index"].tolist(), ["161"])
@@ -52,9 +59,9 @@ class DatasetMorseSymbolAssignmentTests(unittest.TestCase):
     def test_apostrophe_uses_itu_morse_mapping_in_us_symbol_column(self):
         row = self.row(829)
 
-        self.assertEqual(row["colm4_US_symbol_key"], "'")
-        self.assertEqual(row["colm16_value_standardmorlus"], ".----.")
-        self.assertEqual(row["colm18_value_v7morlus"], "あんっ･･････あ")
+        self.assertEqual(row["colm11_US_symbol_key"], "'")
+        self.assertEqual(row["colm1_value_standardmorlus"], ".----.")
+        self.assertEqual(row["colm2_value_v7morlus"], "あんっ･･････あ")
 
         matches = self.rows_with_standard_code(".----.")
         self.assertEqual(matches["colm0_index"].tolist(), ["829"])
@@ -71,8 +78,8 @@ class DatasetMorseSymbolAssignmentTests(unittest.TestCase):
         for dataset_id in expected_ids:
             with self.subTest(dataset_id=dataset_id):
                 row = dependent.loc[dataset_id]
-                standard_parts = row["colm16_value_standardmorlus"].split("/")
-                v7_parts = row["colm18_value_v7morlus"].split("／／／")
+                standard_parts = row["colm1_value_standardmorlus"].split("/")
+                v7_parts = row["colm2_value_v7morlus"].split("／／／")
 
                 self.assertGreaterEqual(len(standard_parts), 2)
                 self.assertGreaterEqual(len(v7_parts), 2)

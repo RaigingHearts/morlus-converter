@@ -825,7 +825,7 @@ colm0_index	colm1_value_standardmorlus	colm2_value_v7morlus	colm3_US_overlap_fla
 821	..--..	あっんっあっ	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	?	None	None	None	None	None	？	None	None	None	None
 822	-.-.--	んあんあんっ	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	!	None	None	None	None	None	！	None	None	None	None
 823	-.--.-	んあんっあん	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	)	None	None	None	None	None	）	None	None	None	None
-824	.-..-.	あんあっんあ	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	"	None	None	None	None	None	”	None	None	None	None
+824	.-..-.	あんあっんあ	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	""""	None	None	None	None	None	”	None	None	None	None
 825	---...	んっ･･･あっ･･･	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	:	None	None	None	None	None	：	None	None	None	None
 826	-.-.-.	んあんあんあ	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	;	None	None	None	None	None	；	None	None	None	None
 827	-....-	んあっ･･････ん	- - - - L - -	- - - - - R - - - -	None	None	None	None	None	None	-	None	None	None	None	None	―	None	None	None	None
