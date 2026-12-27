@@ -490,13 +490,12 @@ class DatasetEntryLookupTests(unittest.TestCase):
             os.path.dirname(os.path.dirname(__file__)),
             "v7morlus_dataset_TSV.txt",
         )
-        dataframe = pd.read_csv(
-            dataset_path, sep="\t", header=None, skiprows=4, dtype=str
-        ).fillna("None")
-        row = dataframe[dataframe[0] == "105"].iloc[0]
+        with open(dataset_path, "r", encoding="utf-8") as dataset_file:
+            data_lines = dataset_file.read().splitlines()[4:]
+        row = next(line.split("\t") for line in data_lines if line.split("\t", 1)[0] == "105")
 
-        self.assertEqual(row[16], "-.-../..")
-        self.assertEqual(row[17], "んあんあっ／／／あっ")
+        self.assertEqual(row[1], "-.-../..")
+        self.assertEqual(row[2], "んあんあっ／／／あっ")
         self.assertEqual(len(row), 22)
 
 
@@ -510,8 +509,8 @@ class DatasetEntryLookupTests(unittest.TestCase):
         mapper = CodeMapper(dataset_path)
         self.assertEqual(validate_overlap_flags(mapper.df), [])
 
-        # Literal whitespace is stored outside the B-F / H-O overlap-flag groups.
-        whitespace_row = mapper.df[mapper.df["colm0_index"] == "833"].iloc[0]
+        # Whitespace columns H/I are included in the overlap-flag groups.
+        whitespace_row = mapper.df[mapper.df["colm0_index"] == "832"].iloc[0]
         self.assertEqual(whitespace_row["colm7_US_whitespace_key"], " ")
         self.assertEqual(whitespace_row["colm8_JP_whitespace_key"], "　")
 
@@ -519,12 +518,15 @@ class DatasetEntryLookupTests(unittest.TestCase):
         dataframe = pd.DataFrame([{
             "colm0_index": "test-row",
             "colm5_US_number_key": "1",
+            "colm7_US_whitespace_key": "None",
             "colm9_US_upper_key": "None",
             "colm10_US_lower_key": "None",
             "colm11_US_symbol_key": "None",
             "colm12_US_prosign_key": "None",
+            "colm13_US_keycontrol_key": "None",
             "colm3_US_overlap_flag": "C X",
             "colm6_JP_number_key": "None",
+            "colm8_JP_whitespace_key": "None",
             "colm14_JP_upper_key": "None",
             "colm15_JP_lower_key": "None",
             "colm16_JP_overlapsymbol_key": "None",
@@ -532,6 +534,7 @@ class DatasetEntryLookupTests(unittest.TestCase):
             "colm18_JP_hiragana_key": "None",
             "colm19_JP_katakana_key": "None",
             "colm20_JP_prosign_key": "None",
+            "colm21_JP_keycontrol_key": "None",
             "colm4_JP_overlap_flag": "- - - - - - - -",
             "colm1_value_standardmorlus": "test-code",
             "colm2_value_v7morlus": "test-v7-code",
