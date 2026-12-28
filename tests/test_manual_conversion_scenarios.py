@@ -276,6 +276,30 @@ class ManualConversionScenarioTests(unittest.TestCase):
                     self.assertEqual(encoded, expected_code + SEPARATOR)
                     self.assertEqual(decoded, message)
 
+    def test_us_closing_parenthesis_and_double_quote_symbols(self):
+        # These US symbols share the paired dataset rows with the JP symbols
+        # tested above. Verify both sides of each row for standard and V7
+        # codes; the US characters should round-trip when symbol lookup is on.
+        scenarios = {
+            "closing_parenthesis": (
+                ")",
+                {V7_CODE_COLUMN: "んあんっあん", STANDARD_CODE_COLUMN: "-.--.-"},
+            ),
+            "double_quote": (
+                '"',
+                {V7_CODE_COLUMN: "あんあっんあ", STANDARD_CODE_COLUMN: ".-..-."},
+            ),
+        }
+
+        for name, (message, expected_codes) in scenarios.items():
+            for code_column, expected_code in expected_codes.items():
+                with self.subTest(code_column=code_column, scenario=name):
+                    encoded, decoded = self.convert_round_trip(
+                        message, "US", code_column
+                    )
+                    self.assertEqual(encoded, expected_code + SEPARATOR)
+                    self.assertEqual(decoded, message)
+
 
 if __name__ == "__main__":
     unittest.main()
