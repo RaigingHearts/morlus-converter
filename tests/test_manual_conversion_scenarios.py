@@ -144,7 +144,7 @@ class ManualConversionScenarioTests(unittest.TestCase):
             (V7_CODE_COLUMN, "んあんっあ"),
             (STANDARD_CODE_COLUMN, "-.--."),
         ):
-            with self.subTest(code_column=code_column, language="US"):
+            with self.subTest(code_column=code_column, language="US-prosign"):
                 encoded, decoded = self.convert_round_trip(
                     "[KN]",
                     "US",
@@ -155,7 +155,17 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 self.assertEqual(encoded, expected_code + SEPARATOR)
                 self.assertEqual(decoded, "(")
 
-            with self.subTest(code_column=code_column, language="JP-hiragana"):
+            with self.subTest(code_column=code_column, language="US-symbol"):
+                encoded, decoded = self.convert_round_trip(
+                    "(",
+                    "US",
+                    code_column,
+                    symbol_enabled=True,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "(")
+
+            with self.subTest(code_column=code_column, language="JP-hiragana-symbol"):
                 encoded, decoded = self.convert_round_trip(
                     "（",
                     "JP",
@@ -165,12 +175,34 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 self.assertEqual(encoded, expected_code + SEPARATOR)
                 self.assertEqual(decoded, "る")
 
-            with self.subTest(code_column=code_column, language="JP-katakana"):
+            with self.subTest(code_column=code_column, language="JP-hiragana-kana"):
+                encoded, decoded = self.convert_round_trip(
+                    "る",
+                    "JP",
+                    code_column,
+                    kana_preference="hiragana",
+                    symbol_enabled=False,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "る")
+
+            with self.subTest(code_column=code_column, language="JP-katakana-symbol"):
                 encoded, decoded = self.convert_round_trip(
                     "（",
                     "JP",
                     code_column,
                     kana_preference="katakana",
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "ル")
+
+            with self.subTest(code_column=code_column, language="JP-katakana-kana"):
+                encoded, decoded = self.convert_round_trip(
+                    "ル",
+                    "JP",
+                    code_column,
+                    kana_preference="katakana",
+                    symbol_enabled=False,
                 )
                 self.assertEqual(encoded, expected_code + SEPARATOR)
                 self.assertEqual(decoded, "ル")
