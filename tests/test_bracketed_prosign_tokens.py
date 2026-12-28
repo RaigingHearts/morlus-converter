@@ -556,6 +556,34 @@ class DatasetEntryLookupTests(unittest.TestCase):
         self.assertEqual(us_issue["dataset_index"], "test-row")
 
 
+    def test_overlap_flag_validator_handles_nan_pd_na_and_whitespace(self):
+        dataframe = pd.DataFrame([{
+            "colm0_index": "missing-values-row",
+            "colm1_value_standardmorlus": "test-code",
+            "colm2_value_v7morlus": "test-v7-code",
+            "colm3_US_overlap_flag": "F H",
+            "colm4_JP_overlap_flag": pd.NA,
+            "colm5_US_number_key": "1",
+            "colm6_JP_number_key": pd.NA,
+            "colm7_US_whitespace_key": " ",
+            "colm8_JP_whitespace_key": pd.NA,
+            "colm9_US_upper_key": float("nan"),
+            "colm10_US_lower_key": pd.NA,
+            "colm11_US_symbol_key": float("nan"),
+            "colm12_US_prosign_key": pd.NA,
+            "colm13_US_keycontrol_key": float("nan"),
+            "colm14_JP_upper_key": pd.NA,
+            "colm15_JP_lower_key": float("nan"),
+            "colm16_JP_overlapsymbol_key": pd.NA,
+            "colm17_JP_symbol_key": float("nan"),
+            "colm18_JP_hiragana_key": pd.NA,
+            "colm19_JP_katakana_key": float("nan"),
+            "colm20_JP_prosign_key": pd.NA,
+            "colm21_JP_keycontrol_key": float("nan"),
+        }])
+
+        self.assertEqual(validate_overlap_flags(dataframe), [])
+
     def test_realistic_us_message_resolves_symbols_and_prosigns_together(self):
         import os
         from main import build_active_entry_columns, build_character_columns
