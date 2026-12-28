@@ -207,6 +207,50 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 self.assertEqual(encoded, expected_code + SEPARATOR)
                 self.assertEqual(decoded, "ル")
 
+    def test_us_prosign_and_keycontrol_collision_priority_is_explicit(self):
+        # Dataset index 841 assigns the same code to [VA] (ordinary prosign)
+        # and [Esc] (key-control). Both entries encode successfully; when both
+        # categories are active, the later prosign column wins reverse lookup.
+        for code_column, expected_code in (
+            (V7_CODE_COLUMN, "あっ･･･んあん"),
+            (STANDARD_CODE_COLUMN, "...-.-"),
+        ):
+            with self.subTest(code_column=code_column, entry="keycontrol-only"):
+                encoded, decoded = self.convert_round_trip(
+                    "[Esc]",
+                    "US",
+                    code_column,
+                    symbol_enabled=False,
+                    prosign_enabled=False,
+                    keycontrol_enabled=True,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "[Esc]")
+
+            with self.subTest(code_column=code_column, entry="prosign-only"):
+                encoded, decoded = self.convert_round_trip(
+                    "[VA]",
+                    "US",
+                    code_column,
+                    symbol_enabled=False,
+                    prosign_enabled=True,
+                    keycontrol_enabled=False,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "[VA]")
+
+            with self.subTest(code_column=code_column, entry="both-categories"):
+                encoded, decoded = self.convert_round_trip(
+                    "[Esc]",
+                    "US",
+                    code_column,
+                    symbol_enabled=False,
+                    prosign_enabled=True,
+                    keycontrol_enabled=True,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "[VA]")
+
     def test_japanese_closing_parenthesis_and_double_quote_symbols(self):
         # In the current repository dataset, these two JP symbols occupy
         # separate rows and have no competing JP kana entry on the same row.
