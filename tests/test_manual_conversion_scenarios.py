@@ -116,8 +116,8 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 self.assertEqual(decoded, message)
 
     def test_japanese_parenthesis_collision_is_recorded_explicitly(self):
-        # The opening full-width parenthesis and Japanese ル share a standard
-        # Morse code in the current dataset. Reverse lookup therefore emits
+        # The opening full-width parenthesis and Japanese ル share a code
+        # in the current dataset. Reverse lookup therefore emits
         # ル for this code. This is a documented collision scenario, not a
         # claim that the original punctuation can be recovered losslessly.
         message = (
@@ -133,7 +133,6 @@ class ManualConversionScenarioTests(unittest.TestCase):
 
         self.assertTrue(encoded.endswith(SEPARATOR))
         self.assertEqual(decoded, expected_decoded)
-
 
     def test_shared_code_collision_priorities_are_explicit(self):
         # The dataset deliberately keeps US/JP symbols in their paired row,
