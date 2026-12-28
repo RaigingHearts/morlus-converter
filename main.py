@@ -25,41 +25,41 @@ def build_character_columns(
 
     if lang_mode == "JP":
         alphabet_col = (
-            "colm8_JP_upper_key" if alphabet_preference == "upper"
-            else "colm9_JP_lower_key"
+            "colm14_JP_upper_key" if alphabet_preference == "upper"
+            else "colm15_JP_lower_key"
         )
         kana_col = (
-            "colm12_JP_hiragana_key" if kana_preference == "hiragana"
-            else "colm13_JP_katakana_key"
+            "colm18_JP_hiragana_key" if kana_preference == "hiragana"
+            else "colm19_JP_katakana_key"
         )
         columns = [
-            "colm7_JP_number_key",
+            "colm6_JP_number_key",
             alphabet_col,
-            "colm10_JP_overlapsymbol_key",
+            "colm16_JP_overlapsymbol_key",
         ]
         # Japanese key-control commands are intentionally unsupported.
         # The matching TSV column is retained only for schema correspondence.
         if prosign_enabled:
-            columns.append("colm14_JP_prosign_key")
+            columns.append("colm20_JP_prosign_key")
         if symbol_enabled:
-            columns.append("colm11_JP_symbol_key")
+            columns.append("colm17_JP_symbol_key")
         columns.append(kana_col)
         return columns
 
     if lang_mode == "US":
         alphabet_col = (
-            "colm2_US_upper_key" if alphabet_preference == "upper"
-            else "colm3_US_lower_key"
+            "colm9_US_upper_key" if alphabet_preference == "upper"
+            else "colm10_US_lower_key"
         )
-        columns = ["colm1_US_number_key", alphabet_col]
+        columns = ["colm5_US_number_key", alphabet_col]
         # Reverse lookup priority for a shared code is:
         # symbol > ordinary prosign > key-control command.
         if keycontrol_enabled:
-            columns.append("colm21_US_keycontrol_key")
+            columns.append("colm13_US_keycontrol_key")
         if prosign_enabled:
-            columns.append("colm5_US_prosign_key")
+            columns.append("colm12_US_prosign_key")
         if symbol_enabled:
-            columns.append("colm4_US_symbol_key")
+            columns.append("colm11_US_symbol_key")
         return columns
 
     raise ValueError("lang_mode must be 'US' or 'JP'")
@@ -67,66 +67,84 @@ def build_character_columns(
 
 ENTRY_COLUMNS_BY_LANGUAGE = {
     "US": [
-        "colm1_US_number_key",
-        "colm2_US_upper_key",
-        "colm3_US_lower_key",
-        "colm4_US_symbol_key",
-        "colm5_US_prosign_key",
-        "colm21_US_keycontrol_key",
-        "colm19_US_whitespace_key",
+        "colm5_US_number_key",
+        "colm9_US_upper_key",
+        "colm10_US_lower_key",
+        "colm11_US_symbol_key",
+        "colm12_US_prosign_key",
+        "colm13_US_keycontrol_key",
+        "colm7_US_whitespace_key",
     ],
     "JP": [
-        "colm7_JP_number_key",
-        "colm8_JP_upper_key",
-        "colm9_JP_lower_key",
-        "colm10_JP_overlapsymbol_key",
-        "colm11_JP_symbol_key",
-        "colm12_JP_hiragana_key",
-        "colm13_JP_katakana_key",
-        "colm14_JP_prosign_key",
-        "colm22_JP_keycontrol_key",
-        "colm20_JP_whitespace_key",
+        "colm6_JP_number_key",
+        "colm14_JP_upper_key",
+        "colm15_JP_lower_key",
+        "colm16_JP_overlapsymbol_key",
+        "colm17_JP_symbol_key",
+        "colm18_JP_hiragana_key",
+        "colm19_JP_katakana_key",
+        "colm20_JP_prosign_key",
+        "colm21_JP_keycontrol_key",
+        "colm8_JP_whitespace_key",
     ],
 }
 
 WHITESPACE_COLUMNS_BY_LANGUAGE = {
-    "US": "colm19_US_whitespace_key",
-    "JP": "colm20_JP_whitespace_key",
+    "US": "colm7_US_whitespace_key",
+    "JP": "colm8_JP_whitespace_key",
 }
 
 
 
 OVERLAP_FLAG_COLUMNS = {
     "US": {
-        "colm1_US_number_key": "B",
-        "colm2_US_upper_key": "C",
-        "colm3_US_lower_key": "D",
-        "colm4_US_symbol_key": "E",
-        "colm5_US_prosign_key": "F",
+        "colm5_US_number_key": "F",
+        "colm7_US_whitespace_key": "H",
+        "colm9_US_upper_key": "J",
+        "colm10_US_lower_key": "K",
+        "colm11_US_symbol_key": "L",
+        "colm12_US_prosign_key": "M",
+        "colm13_US_keycontrol_key": "N",
     },
     "JP": {
-        "colm7_JP_number_key": "H",
-        "colm8_JP_upper_key": "I",
-        "colm9_JP_lower_key": "J",
-        "colm10_JP_overlapsymbol_key": "K",
-        "colm11_JP_symbol_key": "L",
-        "colm12_JP_hiragana_key": "M",
-        "colm13_JP_katakana_key": "N",
-        "colm14_JP_prosign_key": "O",
+        "colm6_JP_number_key": "G",
+        "colm8_JP_whitespace_key": "I",
+        "colm14_JP_upper_key": "O",
+        "colm15_JP_lower_key": "P",
+        "colm16_JP_overlapsymbol_key": "Q",
+        "colm17_JP_symbol_key": "R",
+        "colm18_JP_hiragana_key": "S",
+        "colm19_JP_katakana_key": "T",
+        "colm20_JP_prosign_key": "U",
+        "colm21_JP_keycontrol_key": "V",
     },
 }
+
+
+def _is_missing_dataset_value(value):
+    """Treat pandas missing values and the dataset's empty sentinels as unoccupied."""
+    try:
+        if pd.isna(value):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return value is None or value == "" or value == "None"
 
 
 def validate_overlap_flags(dataframe):
     """Return rows where overlap flags disagree with occupied mapped-entry columns.
 
-    Literal-whitespace and key-control columns are intentionally excluded:
-    overlap flags describe only the original US B-F and JP H-O entry-column groups.
+    The canonical Excel flag groups include whitespace and key-control columns:
+    US F,H,J,K,L,M,N and JP G,I,O,P,Q,R,S,T,U,V.
+
+    stale_flags includes every flagged but unoccupied column.
+    invalid_flags is the subset of stale flags outside the language's
+    permitted Excel-column group.
     """
     issues = []
     flag_columns = {
-        "US": "colm6_US_overlap_flag",
-        "JP": "colm15_JP_overlap_flag",
+        "US": "colm3_US_overlap_flag",
+        "JP": "colm4_JP_overlap_flag",
     }
 
     for row_index, row in dataframe.iterrows():
@@ -134,25 +152,25 @@ def validate_overlap_flags(dataframe):
         # numbered mapping records. Those rows have no standard or V7 code,
         # so they are not eligible for entry-column/overlap-flag validation.
         code_columns = (
-            "colm16_value_standardmorlus",
-            "colm18_value_v7morlus",
+            "colm1_value_standardmorlus",
+            "colm2_value_v7morlus",
         )
         if all(column in dataframe.columns for column in code_columns):
-            if all(row[column] in (None, "", "None") for column in code_columns):
+            if all(_is_missing_dataset_value(row[column]) for column in code_columns):
                 continue
 
         for language, entry_columns in OVERLAP_FLAG_COLUMNS.items():
             flag_column = flag_columns[language]
             raw_flag = row[flag_column]
             flag_tokens = (
-                [] if raw_flag is None or raw_flag == "None"
+                [] if _is_missing_dataset_value(raw_flag)
                 else str(raw_flag).split()
             )
             flagged = {token for token in flag_tokens if token != "-"}
             actual = {
                 excel_column
                 for dataset_column, excel_column in entry_columns.items()
-                if row[dataset_column] not in (None, "", "None")
+                if not _is_missing_dataset_value(row[dataset_column])
             }
             valid_flag_columns = set(entry_columns.values())
             invalid = flagged - valid_flag_columns
@@ -173,7 +191,6 @@ def validate_overlap_flags(dataframe):
                 })
 
     return issues
-
 
 def build_active_entry_columns(lang_mode, character_columns):
     """Add the language's always-enabled literal-whitespace category."""
@@ -454,7 +471,7 @@ class Application(tk.Tk):
             self.keycontrol_enabled.get(),
         )
 
-        code_col = "colm18_value_v7morlus" if code_type == "V7" else "colm16_value_standardmorlus"
+        code_col = "colm2_value_v7morlus" if code_type == "V7" else "colm1_value_standardmorlus"
 
         try:
             if direction == "to_code":

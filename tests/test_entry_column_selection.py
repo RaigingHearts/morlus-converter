@@ -10,7 +10,7 @@ class BuildCharacterColumnsTests(unittest.TestCase):
         columns = build_character_columns("US", "hiragana", "upper")
         self.assertEqual(
             columns,
-            ["colm1_US_number_key", "colm2_US_upper_key", "colm4_US_symbol_key"],
+            ["colm5_US_number_key", "colm9_US_upper_key", "colm11_US_symbol_key"],
         )
 
     def test_us_symbol_and_prosign_can_both_be_enabled(self):
@@ -18,10 +18,10 @@ class BuildCharacterColumnsTests(unittest.TestCase):
         self.assertEqual(
             columns,
             [
-                "colm1_US_number_key",
-                "colm2_US_upper_key",
-                "colm5_US_prosign_key",
-                "colm4_US_symbol_key",
+                "colm5_US_number_key",
+                "colm9_US_upper_key",
+                "colm12_US_prosign_key",
+                "colm11_US_symbol_key",
             ],
         )
 
@@ -29,23 +29,23 @@ class BuildCharacterColumnsTests(unittest.TestCase):
         symbol_only = build_character_columns("US", "hiragana", "upper", True, False)
         prosign_only = build_character_columns("US", "hiragana", "upper", False, True)
         neither = build_character_columns("US", "hiragana", "upper", False, False)
-        self.assertIn("colm4_US_symbol_key", symbol_only)
-        self.assertNotIn("colm5_US_prosign_key", symbol_only)
-        self.assertIn("colm5_US_prosign_key", prosign_only)
-        self.assertNotIn("colm4_US_symbol_key", prosign_only)
-        self.assertNotIn("colm4_US_symbol_key", neither)
-        self.assertNotIn("colm5_US_prosign_key", neither)
+        self.assertIn("colm11_US_symbol_key", symbol_only)
+        self.assertNotIn("colm12_US_prosign_key", symbol_only)
+        self.assertIn("colm12_US_prosign_key", prosign_only)
+        self.assertNotIn("colm11_US_symbol_key", prosign_only)
+        self.assertNotIn("colm11_US_symbol_key", neither)
+        self.assertNotIn("colm12_US_prosign_key", neither)
 
     def test_jp_keeps_overlap_symbol_and_selects_hiragana(self):
         columns = build_character_columns("JP", "hiragana", "upper")
         self.assertEqual(
             columns,
             [
-                "colm7_JP_number_key",
-                "colm8_JP_upper_key",
-                "colm10_JP_overlapsymbol_key",
-                "colm11_JP_symbol_key",
-                "colm12_JP_hiragana_key",
+                "colm6_JP_number_key",
+                "colm14_JP_upper_key",
+                "colm16_JP_overlapsymbol_key",
+                "colm17_JP_symbol_key",
+                "colm18_JP_hiragana_key",
             ],
         )
 
@@ -54,8 +54,8 @@ class BuildCharacterColumnsTests(unittest.TestCase):
             "JP", "hiragana", "upper",
             symbol_enabled=True, prosign_enabled=True, keycontrol_enabled=True,
         )
-        self.assertNotIn("colm22_JP_keycontrol_key", columns)
-        self.assertIn("colm14_JP_prosign_key", columns)
+        self.assertNotIn("colm21_JP_keycontrol_key", columns)
+        self.assertIn("colm20_JP_prosign_key", columns)
 
     def test_keycontrol_checkbox_is_disabled_in_jp_and_enabled_in_us(self):
         class FakeLanguageMode:
@@ -91,27 +91,27 @@ class BuildCharacterColumnsTests(unittest.TestCase):
         self.assertEqual(
             columns,
             [
-                "colm7_JP_number_key",
-                "colm9_JP_lower_key",
-                "colm10_JP_overlapsymbol_key",
-                "colm14_JP_prosign_key",
-                "colm11_JP_symbol_key",
-                "colm13_JP_katakana_key",
+                "colm6_JP_number_key",
+                "colm15_JP_lower_key",
+                "colm16_JP_overlapsymbol_key",
+                "colm20_JP_prosign_key",
+                "colm17_JP_symbol_key",
+                "colm19_JP_katakana_key",
             ],
         )
 
     def test_reverse_mapping_keeps_symbol_priority_for_same_row_code(self):
         mapper = CodeMapper.__new__(CodeMapper)
         mapper.df = pd.DataFrame([{
-            "colm1_US_number_key": "None",
-            "colm2_US_upper_key": "None",
-            "colm5_US_prosign_key": "[BT]",
-            "colm4_US_symbol_key": "=",
-            "colm18_value_v7morlus": "same-code",
+            "colm5_US_number_key": "None",
+            "colm9_US_upper_key": "None",
+            "colm12_US_prosign_key": "[BT]",
+            "colm11_US_symbol_key": "=",
+            "colm2_value_v7morlus": "same-code",
         }])
         columns = build_character_columns("US", "hiragana", "upper", True, True)
         self.assertEqual(
-            mapper.build_reverse_mapping("US", columns, "colm18_value_v7morlus"),
+            mapper.build_reverse_mapping("US", columns, "colm2_value_v7morlus"),
             {"same-code": "="},
         )
 
@@ -122,18 +122,18 @@ class BuildCharacterColumnsTests(unittest.TestCase):
         )
         self.assertEqual(
             columns,
-            ["colm1_US_number_key", "colm2_US_upper_key", "colm21_US_keycontrol_key"],
+            ["colm5_US_number_key", "colm9_US_upper_key", "colm13_US_keycontrol_key"],
         )
 
     def test_keycontrol_precedes_prosign_for_reverse_mapping_priority(self):
         mapper = CodeMapper.__new__(CodeMapper)
         mapper.df = pd.DataFrame([{
-            "colm1_US_number_key": "None",
-            "colm2_US_upper_key": "None",
-            "colm5_US_prosign_key": "[VA]",
-            "colm21_US_keycontrol_key": "[Esc]",
-            "colm4_US_symbol_key": "None",
-            "colm18_value_v7morlus": "shared-code",
+            "colm5_US_number_key": "None",
+            "colm9_US_upper_key": "None",
+            "colm12_US_prosign_key": "[VA]",
+            "colm13_US_keycontrol_key": "[Esc]",
+            "colm11_US_symbol_key": "None",
+            "colm2_value_v7morlus": "shared-code",
         }])
         both = build_character_columns(
             "US", "hiragana", "upper",
@@ -144,11 +144,11 @@ class BuildCharacterColumnsTests(unittest.TestCase):
             symbol_enabled=False, prosign_enabled=False, keycontrol_enabled=True,
         )
         self.assertEqual(
-            mapper.build_reverse_mapping("US", both, "colm18_value_v7morlus"),
+            mapper.build_reverse_mapping("US", both, "colm2_value_v7morlus"),
             {"shared-code": "[VA]"},
         )
         self.assertEqual(
-            mapper.build_reverse_mapping("US", keycontrol_only, "colm18_value_v7morlus"),
+            mapper.build_reverse_mapping("US", keycontrol_only, "colm2_value_v7morlus"),
             {"shared-code": "[Esc]"},
         )
 
