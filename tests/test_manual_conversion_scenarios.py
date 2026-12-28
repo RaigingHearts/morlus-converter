@@ -181,18 +181,23 @@ class ManualConversionScenarioTests(unittest.TestCase):
         # Verify their actual forward/reverse behavior for both code systems;
         # do not label them as collisions unless the dataset demonstrates one.
         scenarios = {
-            "closing_parenthesis": "）",
-            "right_double_quotation_mark": "”",
+            "closing_parenthesis": (
+                "）",
+                {V7_CODE_COLUMN: "んあんっあん", STANDARD_CODE_COLUMN: "-.--.-"},
+            ),
+            "right_double_quotation_mark": (
+                "”",
+                {V7_CODE_COLUMN: "あんあっんあ", STANDARD_CODE_COLUMN: ".-..-."},
+            ),
         }
 
-        for code_column in (V7_CODE_COLUMN, STANDARD_CODE_COLUMN):
-            for name, message in scenarios.items():
+        for name, (message, expected_codes) in scenarios.items():
+            for code_column, expected_code in expected_codes.items():
                 with self.subTest(code_column=code_column, scenario=name):
                     encoded, decoded = self.convert_round_trip(
                         message, "JP", code_column
                     )
-                    self.assertTrue(encoded.endswith(SEPARATOR))
-                    self.assertNotEqual(encoded, message + SEPARATOR)
+                    self.assertEqual(encoded, expected_code + SEPARATOR)
                     self.assertEqual(decoded, message)
 
 
