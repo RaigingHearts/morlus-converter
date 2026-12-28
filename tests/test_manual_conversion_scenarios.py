@@ -17,6 +17,7 @@ DATASET_PATH = os.path.join(
 )
 SEPARATOR = "！！ "
 V7_CODE_COLUMN = "colm2_value_v7morlus"
+STANDARD_CODE_COLUMN = "colm1_value_standardmorlus"
 
 
 class ManualConversionScenarioTests(unittest.TestCase):
@@ -24,7 +25,7 @@ class ManualConversionScenarioTests(unittest.TestCase):
     def setUpClass(cls):
         cls.mapper = CodeMapper(DATASET_PATH)
 
-    def convert_round_trip(self, message, language):
+    def convert_round_trip(self, message, language, code_column=V7_CODE_COLUMN):
         """Run the same dataset-backed V7 forward/reverse path as the GUI."""
         character_columns = build_character_columns(
             language,
@@ -38,10 +39,10 @@ class ManualConversionScenarioTests(unittest.TestCase):
             language, character_columns
         )
         entry_index = self.mapper.build_entry_index(
-            language, V7_CODE_COLUMN
+            language, code_column
         )
         forward_mapping = self.mapper.build_mapping(
-            language, character_columns, V7_CODE_COLUMN
+            language, character_columns, code_column
         )
 
         def resolve_entry(entry):
@@ -49,7 +50,7 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 entry,
                 language,
                 active_columns,
-                V7_CODE_COLUMN,
+                code_column,
                 entry_index,
             )
 
@@ -57,7 +58,7 @@ class ManualConversionScenarioTests(unittest.TestCase):
             None, message, forward_mapping, SEPARATOR, resolve_entry
         )
         reverse_mapping = self.mapper.build_reverse_mapping(
-            language, active_columns, V7_CODE_COLUMN
+            language, active_columns, code_column
         )
         decoded = Application.to_text(
             None, encoded, reverse_mapping, SEPARATOR
@@ -123,6 +124,27 @@ class ManualConversionScenarioTests(unittest.TestCase):
 
         self.assertTrue(encoded.endswith(SEPARATOR))
         self.assertEqual(decoded, expected_decoded)
+
+
+    def test_japanese_closing_parenthesis_and_double_quote_symbols(self):
+        # In the current repository dataset, these two JP symbols occupy
+        # separate rows and have no competing JP kana entry on the same row.
+        # Verify their actual forward/reverse behavior for both code systems;
+        # do not label them as collisions unless the dataset demonstrates one.
+        scenarios = {
+            "closing_parenthesis": "）",
+            "right_double_quotation_mark": "”",
+        }
+
+        for code_column in (V7_CODE_COLUMN, STANDARD_CODE_COLUMN):
+            for name, message in scenarios.items():
+                with self.subTest(code_column=code_column, scenario=name):
+                    encoded, decoded = self.convert_round_trip(
+                        message, "JP", code_column
+                    )
+                    self.assertTrue(encoded.endswith(SEPARATOR))
+                    self.assertNotEqual(encoded, message + SEPARATOR)
+                    self.assertEqual(decoded, message)
 
 
 if __name__ == "__main__":
