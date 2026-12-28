@@ -26,7 +26,7 @@ class ManualConversionScenarioTests(unittest.TestCase):
         cls.mapper = CodeMapper(DATASET_PATH)
 
     def convert_round_trip(self, message, language, code_column=V7_CODE_COLUMN):
-        """Run the same dataset-backed V7 forward/reverse path as the GUI."""
+        """Run the dataset-backed forward/reverse path used by the GUI."""
         character_columns = build_character_columns(
             language,
             kana_preference="katakana",
