@@ -121,11 +121,25 @@ OVERLAP_FLAG_COLUMNS = {
 }
 
 
+def _is_missing_dataset_value(value):
+    """Treat pandas missing values and the dataset's empty sentinels as unoccupied."""
+    try:
+        if pd.isna(value):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return value is None or value == "" or value == "None"
+
+
 def validate_overlap_flags(dataframe):
     """Return rows where overlap flags disagree with occupied mapped-entry columns.
 
     The canonical Excel flag groups include whitespace and key-control columns:
     US F,H,J,K,L,M,N and JP G,I,O,P,Q,R,S,T,U,V.
+
+    stale_flags includes every flagged but unoccupied column.
+    invalid_flags is the subset of stale flags outside the language's
+    permitted Excel-column group.
     """
     issues = []
     flag_columns = {
@@ -142,21 +156,21 @@ def validate_overlap_flags(dataframe):
             "colm2_value_v7morlus",
         )
         if all(column in dataframe.columns for column in code_columns):
-            if all(row[column] in (None, "", "None") for column in code_columns):
+            if all(_is_missing_dataset_value(row[column]) for column in code_columns):
                 continue
 
         for language, entry_columns in OVERLAP_FLAG_COLUMNS.items():
             flag_column = flag_columns[language]
             raw_flag = row[flag_column]
             flag_tokens = (
-                [] if raw_flag is None or raw_flag == "None"
+                [] if _is_missing_dataset_value(raw_flag)
                 else str(raw_flag).split()
             )
             flagged = {token for token in flag_tokens if token != "-"}
             actual = {
                 excel_column
                 for dataset_column, excel_column in entry_columns.items()
-                if row[dataset_column] not in (None, "", "None")
+                if not _is_missing_dataset_value(row[dataset_column])
             }
             valid_flag_columns = set(entry_columns.values())
             invalid = flagged - valid_flag_columns
@@ -177,7 +191,6 @@ def validate_overlap_flags(dataframe):
                 })
 
     return issues
-
 
 def build_active_entry_columns(lang_mode, character_columns):
     """Add the language's always-enabled literal-whitespace category."""
