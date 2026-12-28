@@ -25,15 +25,24 @@ class ManualConversionScenarioTests(unittest.TestCase):
     def setUpClass(cls):
         cls.mapper = CodeMapper(DATASET_PATH)
 
-    def convert_round_trip(self, message, language, code_column=V7_CODE_COLUMN):
+    def convert_round_trip(
+        self,
+        message,
+        language,
+        code_column=V7_CODE_COLUMN,
+        kana_preference="katakana",
+        symbol_enabled=True,
+        prosign_enabled=False,
+        keycontrol_enabled=False,
+    ):
         """Run the dataset-backed forward/reverse path used by the GUI."""
         character_columns = build_character_columns(
             language,
-            kana_preference="katakana",
+            kana_preference=kana_preference,
             alphabet_preference="upper",
-            symbol_enabled=True,
-            prosign_enabled=False,
-            keycontrol_enabled=False,
+            symbol_enabled=symbol_enabled,
+            prosign_enabled=prosign_enabled,
+            keycontrol_enabled=keycontrol_enabled,
         )
         active_columns = build_active_entry_columns(
             language, character_columns
@@ -107,8 +116,8 @@ class ManualConversionScenarioTests(unittest.TestCase):
                 self.assertEqual(decoded, message)
 
     def test_japanese_parenthesis_collision_is_recorded_explicitly(self):
-        # The opening full-width parenthesis and Japanese ル share a standard
-        # Morse code in the current dataset. Reverse lookup therefore emits
+        # The opening full-width parenthesis and Japanese ル share a code
+        # in the current dataset. Reverse lookup therefore emits
         # ル for this code. This is a documented collision scenario, not a
         # claim that the original punctuation can be recovered losslessly.
         message = (
@@ -125,6 +134,78 @@ class ManualConversionScenarioTests(unittest.TestCase):
         self.assertTrue(encoded.endswith(SEPARATOR))
         self.assertEqual(decoded, expected_decoded)
 
+    def test_shared_code_collision_priorities_are_explicit(self):
+        # The dataset deliberately keeps US/JP symbols in their paired row,
+        # while other categories may also use the same code. Forward encoding
+        # accepts each selected entry; reverse lookup follows selected-column
+        # order and therefore cannot restore every original entry.
+
+        for code_column, expected_code in (
+            (V7_CODE_COLUMN, "んあんっあ"),
+            (STANDARD_CODE_COLUMN, "-.--."),
+        ):
+            with self.subTest(code_column=code_column, language="US-prosign"):
+                encoded, decoded = self.convert_round_trip(
+                    "[KN]",
+                    "US",
+                    code_column,
+                    symbol_enabled=True,
+                    prosign_enabled=True,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "(")
+
+            with self.subTest(code_column=code_column, language="US-symbol"):
+                encoded, decoded = self.convert_round_trip(
+                    "(",
+                    "US",
+                    code_column,
+                    symbol_enabled=True,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "(")
+
+            with self.subTest(code_column=code_column, language="JP-hiragana-symbol"):
+                encoded, decoded = self.convert_round_trip(
+                    "（",
+                    "JP",
+                    code_column,
+                    kana_preference="hiragana",
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "る")
+
+            with self.subTest(code_column=code_column, language="JP-hiragana-kana"):
+                encoded, decoded = self.convert_round_trip(
+                    "る",
+                    "JP",
+                    code_column,
+                    kana_preference="hiragana",
+                    symbol_enabled=False,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "る")
+
+            with self.subTest(code_column=code_column, language="JP-katakana-symbol"):
+                encoded, decoded = self.convert_round_trip(
+                    "（",
+                    "JP",
+                    code_column,
+                    kana_preference="katakana",
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "ル")
+
+            with self.subTest(code_column=code_column, language="JP-katakana-kana"):
+                encoded, decoded = self.convert_round_trip(
+                    "ル",
+                    "JP",
+                    code_column,
+                    kana_preference="katakana",
+                    symbol_enabled=False,
+                )
+                self.assertEqual(encoded, expected_code + SEPARATOR)
+                self.assertEqual(decoded, "ル")
 
     def test_japanese_closing_parenthesis_and_double_quote_symbols(self):
         # In the current repository dataset, these two JP symbols occupy
@@ -132,18 +213,23 @@ class ManualConversionScenarioTests(unittest.TestCase):
         # Verify their actual forward/reverse behavior for both code systems;
         # do not label them as collisions unless the dataset demonstrates one.
         scenarios = {
-            "closing_parenthesis": "）",
-            "right_double_quotation_mark": "”",
+            "closing_parenthesis": (
+                "）",
+                {V7_CODE_COLUMN: "んあんっあん", STANDARD_CODE_COLUMN: "-.--.-"},
+            ),
+            "right_double_quotation_mark": (
+                "”",
+                {V7_CODE_COLUMN: "あんあっんあ", STANDARD_CODE_COLUMN: ".-..-."},
+            ),
         }
 
-        for code_column in (V7_CODE_COLUMN, STANDARD_CODE_COLUMN):
-            for name, message in scenarios.items():
+        for name, (message, expected_codes) in scenarios.items():
+            for code_column, expected_code in expected_codes.items():
                 with self.subTest(code_column=code_column, scenario=name):
                     encoded, decoded = self.convert_round_trip(
                         message, "JP", code_column
                     )
-                    self.assertTrue(encoded.endswith(SEPARATOR))
-                    self.assertNotEqual(encoded, message + SEPARATOR)
+                    self.assertEqual(encoded, expected_code + SEPARATOR)
                     self.assertEqual(decoded, message)
 
 
